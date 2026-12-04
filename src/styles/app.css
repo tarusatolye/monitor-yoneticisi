@@ -5,7 +5,7 @@ body.is-popup { background: transparent; overflow: hidden; }
 button { font-family: inherit; }
 
 /* ---- Açılır pencere ---- */
-.pop { width: 340px; background: var(--bg-window); border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 100vh; overflow-y: auto; }
+.pop { width: 340px; background: var(--bg-window); border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 880px; overflow-y: auto; }
 .pop-row { display: flex; flex-direction: column; gap: 8px; }
 .pop-all { padding: 2px 2px 4px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; }
 .pop-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
