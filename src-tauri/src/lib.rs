@@ -227,13 +227,12 @@ fn show_popup(app: &AppHandle) {
     position_popup(app);
     let _ = win.show();
     let _ = win.set_focus();
-    // Donanım değerlerini arka planda yeniden oku (kullanıcı fiziksel tuşlarla değiştirmiş olabilir)
+    // Pencere hemen gösterilir; donanım değerleri arka planda okunup gelince arayüz güncellenir
     let mgr = app.state::<AppState>().mgr.clone();
     let app2 = app.clone();
-    std::thread::spawn(move || {
-        mgr.lock().unwrap().refresh(true);
+    display::refresh_async(mgr, Arc::new(move || {
         let _ = app2.emit("displays-changed", ());
-    });
+    }));
 }
 
 fn toggle_popup(app: &AppHandle) {
@@ -359,13 +358,11 @@ pub fn run() {
             })
             .build(app)?;
 
-            // Açılışta donanımı arka planda oku, sonra arayüze haber ver
-            let mgr_init = mgr.clone();
+            // Açılışta liste hemen, DDC okumaları arka planda
             let h2 = handle.clone();
-            std::thread::spawn(move || {
-                mgr_init.lock().unwrap().refresh(true);
+            display::refresh_async(mgr.clone(), Arc::new(move || {
                 let _ = h2.emit("displays-changed", ());
-            });
+            }));
 
             let h3 = handle.clone();
             automation::start(

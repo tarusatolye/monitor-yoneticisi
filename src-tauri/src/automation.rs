@@ -21,11 +21,9 @@ pub fn start(mgr: Arc<Mutex<Manager>>, notify: Notify) {
             // Ekran bağlandı/çıkarıldı/uyanma: her 3 sn imza kontrolü
             if tick % 3 == 0 {
                 let sig = plat::signature();
-                let mut m = mgr.lock().unwrap();
-                if sig != m.signature {
-                    m.refresh(false);
-                    drop(m);
-                    notify();
+                let changed = sig != mgr.lock().unwrap().signature;
+                if changed {
+                    crate::display::refresh_async(mgr.clone(), notify.clone());
                 }
             }
 

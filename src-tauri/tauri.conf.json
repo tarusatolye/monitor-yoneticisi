@@ -34,6 +34,7 @@
         "minHeight": 480,
         "resizable": true,
         "visible": false,
+        "backgroundColor": "#16181d",
         "center": true
       }
     ],

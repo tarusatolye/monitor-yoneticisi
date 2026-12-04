@@ -5,6 +5,7 @@ use crate::plat;
 use crate::state::{self, Config, DisplayProfile, Preset, ALL};
 use serde::Serialize;
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 pub const VCP_BRIGHTNESS: u8 = 0x10;
@@ -132,6 +133,93 @@ impl Worker {
     }
 }
 
+
+// ------------------------------------------------------------------ donanım okuma (kilitsiz)
+
+#[derive(Default)]
+pub struct HwReading {
+    pub builtin: Option<i32>,
+    pub brightness: Option<(i32, i32)>,
+    pub contrast: Option<(i32, i32)>,
+    pub input: Option<i32>,
+    pub ddc_failed: bool,
+}
+
+/// Yavaş DDC/CI okumaları; yönetici kilidi tutulmadan çağrılmalıdır.
+pub fn read_hw(mode: Mode, n: &plat::Native) -> HwReading {
+    let mut r = HwReading::default();
+    match mode {
+        Mode::Builtin => r.builtin = plat::builtin_get(n),
+        Mode::Ddc => {
+            r.brightness = plat::ddc_get(n, VCP_BRIGHTNESS);
+            if r.brightness.is_none() {
+                r.ddc_failed = true;
+            } else {
+                r.contrast = plat::ddc_get(n, VCP_CONTRAST);
+                r.input = plat::ddc_get(n, VCP_INPUT).map(|(c, _)| c & 0xFF);
+            }
+        }
+        Mode::Software => {}
+    }
+    r
+}
+
+fn apply_reading(d: &mut Display, r: HwReading) {
+    if let Some(b) = r.builtin {
+        d.brightness = b;
+    }
+    if r.ddc_failed {
+        d.mode = Mode::Software; // DDC yanıtı yok → yazılımsal yedek
+    }
+    if let Some((cur, max)) = r.brightness {
+        d.bright_max = max.max(1);
+        d.brightness = pct(cur, max);
+    }
+    if let Some((cur, max)) = r.contrast {
+        d.has_contrast = true;
+        d.contrast_max = max.max(1);
+        d.contrast = pct(cur, max);
+    }
+    if let Some(i) = r.input {
+        d.input_code = i;
+    }
+}
+
+static REFRESHING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Hızlı aşama (liste, profil değerleri) hemen yayınlanır; yavaş DDC okumaları kilitsiz
+/// arka plan iş parçacığında yapılıp sonuç gelince ikinci kez bildirilir.
+pub fn refresh_async(mgr: Arc<Mutex<Manager>>, notify: Arc<dyn Fn() + Send + Sync>) {
+    use std::sync::atomic::Ordering;
+    if REFRESHING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    std::thread::spawn(move || {
+        mgr.lock().unwrap().refresh(false);
+        notify();
+        let targets: Vec<(String, Mode, plat::Native)> = mgr
+            .lock()
+            .unwrap()
+            .displays
+            .iter()
+            .filter(|d| d.mode != Mode::Software)
+            .map(|d| (d.id.clone(), d.mode, d.native.clone()))
+            .collect();
+        let readings: Vec<(String, HwReading)> = targets.into_iter().map(|(id, m, n)| (id, read_hw(m, &n))).collect();
+        {
+            let mut m = mgr.lock().unwrap();
+            for (id, r) in readings {
+                if let Some(d) = m.displays.iter_mut().find(|d| d.id == id) {
+                    apply_reading(d, r);
+                }
+            }
+            m.apply_all_gamma();
+        }
+        notify();
+        REFRESHING.store(false, Ordering::SeqCst);
+    });
+}
+
 // ------------------------------------------------------------------ yönetici
 
 pub struct Manager {
@@ -164,6 +252,11 @@ impl Manager {
 
     pub fn refresh(&mut self, read_hardware: bool) {
         self.refresh_inner(read_hardware, true);
+    }
+
+    /// Yalnızca liste (donanım okuması ve gamma yok).
+    pub fn refresh_list_only(&mut self) {
+        self.refresh_inner(false, false);
     }
 
     /// Yalnızca okuma: gamma tablosuna dokunmadan ekranları ve donanım değerlerini oku (--probe).
@@ -202,41 +295,17 @@ impl Manager {
                 native: r.native,
             };
             if read_hardware {
-                match d.mode {
-                    Mode::Builtin => {
-                        if let Some(b) = plat::builtin_get(&d.native) {
-                            d.brightness = b;
-                        }
-                    }
-                    Mode::Ddc => {
-                        if let Some((cur, max)) = plat::ddc_get(&d.native, VCP_BRIGHTNESS) {
-                            d.bright_max = max.max(1);
-                            d.brightness = pct(cur, max);
-                        } else {
-                            d.mode = Mode::Software; // DDC yanıtı yok → yazılımsal yedek
-                        }
-                        if d.mode == Mode::Ddc {
-                            if let Some((cur, max)) = plat::ddc_get(&d.native, VCP_CONTRAST) {
-                                d.has_contrast = true;
-                                d.contrast_max = max.max(1);
-                                d.contrast = pct(cur, max);
-                            }
-                            if let Some((cur, _)) = plat::ddc_get(&d.native, VCP_INPUT) {
-                                d.input_code = cur & 0xFF;
-                            }
-                        }
-                    }
-                    Mode::Software => {}
-                }
+                let r = read_hw(d.mode, &d.native);
+                apply_reading(&mut d, r);
             } else if d.mode == Mode::Ddc {
-                // Önceki taramadan ayırt edilemese de DDC kontrastı destekliyor varsay (profil değeri kullanılır)
-                d.has_contrast = self.displays.iter().find(|o| o.id == d.id).map(|o| o.has_contrast).unwrap_or(false);
+                // Donanım okunmadı: önceki okumadan sınırları/özellikleri koru
                 if let Some(o) = self.displays.iter().find(|o| o.id == d.id) {
+                    d.has_contrast = o.has_contrast;
                     d.bright_max = o.bright_max;
                     d.contrast_max = o.contrast_max;
-                    if o.mode == Mode::Software {
-                        d.mode = Mode::Software;
-                    }
+                    d.brightness = o.brightness;
+                    d.contrast = o.contrast;
+                    d.input_code = o.input_code;
                 }
             }
             if d.input_code == 0 {

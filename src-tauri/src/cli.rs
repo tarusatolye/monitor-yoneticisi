@@ -7,7 +7,7 @@ use crate::state::{self, Config};
 use std::sync::{Arc, Mutex};
 
 const KNOWN: &[&str] = &[
-    "--probe", "--self-test", "--set-brightness", "--set-contrast", "--set-temp", "--apply-preset", "--help", "-h",
+    "--probe", "--bench-refresh", "--self-test", "--set-brightness", "--set-contrast", "--set-temp", "--apply-preset", "--help", "-h",
 ];
 
 /// CLI komutu çalıştıysa true (arayüz başlatılmamalı). Çıkış kodunu döndürür.
@@ -51,6 +51,20 @@ pub fn run(args: &[String]) -> Option<i32> {
             if m.displays.is_empty() {
                 println!("no displays");
             }
+            Some(0)
+        }
+        "--bench-refresh" => {
+            // Açılış gecikmesi ölçümü: hızlı aşama (liste) ve yavaş aşama (DDC okumaları)
+            let mut m = Manager::new(state::load_config());
+            let t0 = std::time::Instant::now();
+            m.refresh_list_only();
+            let list_ms = t0.elapsed().as_millis();
+            let t1 = std::time::Instant::now();
+            let targets: Vec<_> = m.displays.iter().map(|d| (d.mode, d.native.clone())).collect();
+            for (mode, n) in targets {
+                let _ = crate::display::read_hw(mode, &n);
+            }
+            println!("list_ms={} hw_read_ms={}", list_ms, t1.elapsed().as_millis());
             Some(0)
         }
         "--self-test" => Some(self_test()),
