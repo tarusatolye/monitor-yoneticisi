@@ -7,7 +7,7 @@ use crate::state::{self, Config};
 use std::sync::{Arc, Mutex};
 
 const KNOWN: &[&str] = &[
-    "--probe", "--bench-refresh", "--self-test", "--set-brightness", "--set-contrast", "--set-temp", "--apply-preset", "--help", "-h",
+    "--probe", "--bench-refresh", "--self-test", "--set-brightness", "--set-contrast", "--set-temp", "--set-input", "--apply-preset", "--help", "-h",
 ];
 
 /// CLI komutu çalıştıysa true (arayüz başlatılmamalı). Çıkış kodunu döndürür.
@@ -24,7 +24,7 @@ pub fn run(args: &[String]) -> Option<i32> {
     match cmd.as_str() {
         "--help" | "-h" => {
             println!(
-                "Parlaklık Yöneticisi {}\n  --probe                        ekranları ve denetim modlarını listele (yalnız okur)\n  --self-test                    iç denetimleri çalıştır\n  --set-brightness N [--display AD]\n  --set-contrast N   [--display AD]\n  --set-temp K       [--display AD]   (2700-9300)\n  --apply-preset AD",
+                "Parlaklık Yöneticisi {}\n  --probe                        ekranları ve denetim modlarını listele (yalnız okur)\n  --self-test                    iç denetimleri çalıştır\n  --set-brightness N [--display AD]\n  --set-contrast N   [--display AD]\n  --set-temp K       [--display AD]   (2700-9300)\n  --set-input KOD    --display AD     (15=DP1 16=DP2 17=HDMI1 18=HDMI2 27=USB-C)\n  --apply-preset AD",
                 env!("CARGO_PKG_VERSION")
             );
             Some(0)
@@ -73,6 +73,30 @@ pub fn run(args: &[String]) -> Option<i32> {
             let mut m = Manager::new(state::load_config());
             m.refresh(false);
             match cmd.as_str() {
+                "--set-input" => {
+                    // Giriş kaynağı yalnız tek ekran için (--display zorunlu); kod: 15=DP1, 16=DP2, 17=HDMI1, 18=HDMI2, 27=USB-C
+                    let Some(code) = value else {
+                        eprintln!("missing input code");
+                        return Some(2);
+                    };
+                    if target == state::ALL {
+                        eprintln!("--set-input requires --display NAME");
+                        return Some(2);
+                    }
+                    let ids: Vec<String> = m
+                        .displays
+                        .iter()
+                        .filter(|d| d.id == target || m.display_name(d).eq_ignore_ascii_case(&target))
+                        .map(|d| d.id.clone())
+                        .collect();
+                    if ids.is_empty() {
+                        eprintln!("display not found");
+                        return Some(1);
+                    }
+                    for id in ids {
+                        m.set_input(&id, code);
+                    }
+                }
                 "--set-brightness" | "--set-contrast" | "--set-temp" => {
                     let Some(n) = value else {
                         eprintln!("missing value");
