@@ -1,0 +1,30 @@
+{
+  "name": "parlaklik-yoneticisi",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Parlaklık Yöneticisi — macOS ve Windows için ekran parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı yöneticisi",
+  "author": "Tarus <yazilim@tarus.tr>",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.2.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.3"
+  }
+}

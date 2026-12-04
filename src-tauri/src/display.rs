@@ -1,0 +1,459 @@
+//! Platformdan bağımsız ekran yöneticisi (Parla DisplayManager / Displays.swift karşılığı).
+
+use crate::color::{self, TEMP_MAX, TEMP_MIN};
+use crate::plat;
+use crate::state::{self, Config, DisplayProfile, Preset, ALL};
+use serde::Serialize;
+use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
+use std::time::Duration;
+
+pub const VCP_BRIGHTNESS: u8 = 0x10;
+pub const VCP_CONTRAST: u8 = 0x12;
+pub const VCP_INPUT: u8 = 0x60;
+
+pub const KNOWN_INPUTS: &[(i32, &str)] = &[
+    (0x0F, "DisplayPort 1"),
+    (0x10, "DisplayPort 2"),
+    (0x11, "HDMI 1"),
+    (0x12, "HDMI 2"),
+    (0x1B, "USB-C"),
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Mode {
+    Ddc,
+    Builtin,
+    Software,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InputOption {
+    pub code: i32,
+    pub name: String,
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DisplayDto {
+    pub id: String,
+    pub name: String,
+    pub system_name: String,
+    pub builtin: bool,
+    pub mode: Mode,
+    pub brightness: i32,
+    pub contrast: i32,
+    pub temperature: i32,
+    pub has_contrast: bool,
+    pub input_code: i32,
+    pub inputs: Vec<InputOption>,
+}
+
+pub struct Display {
+    pub id: String,
+    pub system_name: String,
+    pub builtin: bool,
+    pub mode: Mode,
+    pub brightness: i32,
+    pub contrast: i32,
+    pub temperature: i32,
+    pub input_code: i32,
+    pub has_contrast: bool,
+    pub bright_max: i32,
+    pub contrast_max: i32,
+    pub native: plat::Native,
+}
+
+// ------------------------------------------------------------------ yazma işçisi
+
+type Job = Box<dyn FnOnce() + Send>;
+enum Msg {
+    Job(String, Job),
+    Flush(Sender<()>),
+}
+
+/// DDC yazmaları yavaştır: aynı anahtara gelen işler birleştirilir, son değer uygulanır.
+pub struct Worker {
+    tx: Sender<Msg>,
+}
+
+impl Worker {
+    pub fn new() -> Self {
+        let (tx, rx) = channel::<Msg>();
+        std::thread::spawn(move || {
+            let mut pending: Vec<(String, Job)> = vec![];
+            loop {
+                let msg = if pending.is_empty() {
+                    match rx.recv() {
+                        Ok(m) => Some(m),
+                        Err(_) => break,
+                    }
+                } else {
+                    match rx.recv_timeout(Duration::from_millis(120)) {
+                        Ok(m) => Some(m),
+                        Err(RecvTimeoutError::Timeout) => None,
+                        Err(RecvTimeoutError::Disconnected) => break,
+                    }
+                };
+                match msg {
+                    Some(Msg::Job(key, job)) => {
+                        if let Some(slot) = pending.iter_mut().find(|(k, _)| *k == key) {
+                            slot.1 = job;
+                        } else {
+                            pending.push((key, job));
+                        }
+                    }
+                    Some(Msg::Flush(done)) => {
+                        for (_, j) in pending.drain(..) {
+                            j();
+                        }
+                        let _ = done.send(());
+                    }
+                    None => {
+                        for (_, j) in pending.drain(..) {
+                            j();
+                        }
+                    }
+                }
+            }
+        });
+        Worker { tx }
+    }
+    pub fn submit(&self, key: String, job: impl FnOnce() + Send + 'static) {
+        let _ = self.tx.send(Msg::Job(key, Box::new(job)));
+    }
+    pub fn flush(&self) {
+        let (s, r) = channel();
+        if self.tx.send(Msg::Flush(s)).is_ok() {
+            let _ = r.recv_timeout(Duration::from_secs(10));
+        }
+    }
+}
+
+// ------------------------------------------------------------------ yönetici
+
+pub struct Manager {
+    pub displays: Vec<Display>,
+    pub config: Config,
+    pub worker: Worker,
+    pub signature: String,
+}
+
+fn pct(cur: i32, max: i32) -> i32 {
+    if max > 0 { ((cur as f64 / max as f64) * 100.0).round() as i32 } else { cur }
+}
+fn raw(p: i32, max: i32) -> i32 {
+    ((p.clamp(0, 100) as f64 / 100.0) * max.max(1) as f64).round() as i32
+}
+
+impl Manager {
+    pub fn new(config: Config) -> Self {
+        Manager { displays: vec![], config, worker: Worker::new(), signature: String::new() }
+    }
+
+    pub fn save(&self) {
+        state::save_config(&self.config);
+    }
+
+    fn save_debounced(&self) {
+        let cfg = self.config.clone();
+        self.worker.submit("save".into(), move || state::save_config(&cfg));
+    }
+
+    pub fn refresh(&mut self, read_hardware: bool) {
+        self.refresh_inner(read_hardware, true);
+    }
+
+    /// Yalnızca okuma: gamma tablosuna dokunmadan ekranları ve donanım değerlerini oku (--probe).
+    pub fn refresh_readonly(&mut self) {
+        self.refresh_inner(true, false);
+    }
+
+    fn refresh_inner(&mut self, read_hardware: bool, apply_gamma: bool) {
+        let raws = plat::enumerate();
+        self.signature = plat::signature();
+        let mut list = vec![];
+        for r in raws {
+            let prof = self.config.profiles.get(&r.id).cloned().unwrap_or_else(|| DisplayProfile {
+                id: r.id.clone(),
+                ..Default::default()
+            });
+            let name = if !r.name.is_empty() {
+                r.name.clone()
+            } else if r.builtin {
+                "Built-in Display".to_string()
+            } else {
+                "External Display".to_string()
+            };
+            let mut d = Display {
+                id: r.id,
+                system_name: name,
+                builtin: r.builtin,
+                mode: r.hw,
+                brightness: prof.brightness,
+                contrast: prof.contrast,
+                temperature: prof.temperature,
+                input_code: 0,
+                has_contrast: false,
+                bright_max: 100,
+                contrast_max: 100,
+                native: r.native,
+            };
+            if read_hardware {
+                match d.mode {
+                    Mode::Builtin => {
+                        if let Some(b) = plat::builtin_get(&d.native) {
+                            d.brightness = b;
+                        }
+                    }
+                    Mode::Ddc => {
+                        if let Some((cur, max)) = plat::ddc_get(&d.native, VCP_BRIGHTNESS) {
+                            d.bright_max = max.max(1);
+                            d.brightness = pct(cur, max);
+                        } else {
+                            d.mode = Mode::Software; // DDC yanıtı yok → yazılımsal yedek
+                        }
+                        if d.mode == Mode::Ddc {
+                            if let Some((cur, max)) = plat::ddc_get(&d.native, VCP_CONTRAST) {
+                                d.has_contrast = true;
+                                d.contrast_max = max.max(1);
+                                d.contrast = pct(cur, max);
+                            }
+                            if let Some((cur, _)) = plat::ddc_get(&d.native, VCP_INPUT) {
+                                d.input_code = cur & 0xFF;
+                            }
+                        }
+                    }
+                    Mode::Software => {}
+                }
+            } else if d.mode == Mode::Ddc {
+                // Önceki taramadan ayırt edilemese de DDC kontrastı destekliyor varsay (profil değeri kullanılır)
+                d.has_contrast = self.displays.iter().find(|o| o.id == d.id).map(|o| o.has_contrast).unwrap_or(false);
+                if let Some(o) = self.displays.iter().find(|o| o.id == d.id) {
+                    d.bright_max = o.bright_max;
+                    d.contrast_max = o.contrast_max;
+                    if o.mode == Mode::Software {
+                        d.mode = Mode::Software;
+                    }
+                }
+            }
+            if d.input_code == 0 {
+                d.input_code = prof.last_input;
+            }
+            list.push(d);
+        }
+        list.sort_by(|a, b| (!a.builtin, &a.system_name).cmp(&(!b.builtin, &b.system_name)));
+        self.displays = list;
+        if apply_gamma {
+            self.apply_all_gamma();
+        }
+    }
+
+    pub fn display_name(&self, d: &Display) -> String {
+        match self.config.profiles.get(&d.id) {
+            Some(p) if !p.custom_name.trim().is_empty() => p.custom_name.clone(),
+            _ => d.system_name.clone(),
+        }
+    }
+
+    pub fn snapshot(&self) -> Vec<DisplayDto> {
+        self.displays
+            .iter()
+            .map(|d| {
+                let prof = self.config.profiles.get(&d.id);
+                let mut inputs = vec![];
+                if d.mode == Mode::Ddc {
+                    for (code, default_name) in KNOWN_INPUTS {
+                        let alias = prof.and_then(|p| p.input_aliases.iter().find(|a| a.code == *code));
+                        let enabled = alias.map(|a| a.enabled).unwrap_or(true);
+                        let name = alias
+                            .map(|a| a.name.trim().to_string())
+                            .filter(|n| !n.is_empty())
+                            .unwrap_or_else(|| default_name.to_string());
+                        // Etkin giriş her zaman görünür kalsın
+                        if enabled || d.input_code == *code {
+                            inputs.push(InputOption { code: *code, name, enabled });
+                        }
+                    }
+                }
+                DisplayDto {
+                    id: d.id.clone(),
+                    name: self.display_name(d),
+                    system_name: d.system_name.clone(),
+                    builtin: d.builtin,
+                    mode: d.mode,
+                    brightness: d.brightness,
+                    contrast: d.contrast,
+                    temperature: d.temperature,
+                    has_contrast: d.has_contrast,
+                    input_code: d.input_code,
+                    inputs,
+                }
+            })
+            .collect()
+    }
+
+    fn profile_mut(&mut self, id: &str) -> &mut DisplayProfile {
+        self.config
+            .profiles
+            .entry(id.to_string())
+            .or_insert_with(|| DisplayProfile { id: id.to_string(), ..Default::default() })
+    }
+
+    fn persist(&mut self, idx: usize) {
+        let (id, b, c, t) = {
+            let d = &self.displays[idx];
+            (d.id.clone(), d.brightness, d.contrast, d.temperature)
+        };
+        let p = self.profile_mut(&id);
+        p.brightness = b;
+        p.contrast = c;
+        p.temperature = t;
+        self.save_debounced();
+    }
+
+    fn index_of(&self, id: &str) -> Option<usize> {
+        self.displays.iter().position(|d| d.id == id)
+    }
+
+    pub fn set_brightness_idx(&mut self, idx: usize, v: i32) {
+        let v = v.clamp(0, 100);
+        self.displays[idx].brightness = v;
+        self.persist(idx);
+        let d = &self.displays[idx];
+        let n = d.native.clone();
+        match d.mode {
+            Mode::Ddc => {
+                let value = raw(v, d.bright_max);
+                self.worker.submit(format!("b-{}", d.id), move || {
+                    plat::ddc_set(&n, VCP_BRIGHTNESS, value);
+                });
+            }
+            Mode::Builtin => {
+                if !plat::builtin_set(&n, v) {
+                    self.apply_gamma_idx(idx);
+                }
+            }
+            Mode::Software => self.apply_gamma_idx(idx),
+        }
+    }
+
+    pub fn set_contrast_idx(&mut self, idx: usize, v: i32) {
+        let v = v.clamp(0, 100);
+        self.displays[idx].contrast = v;
+        self.persist(idx);
+        let d = &self.displays[idx];
+        if d.mode == Mode::Ddc && d.has_contrast {
+            let n = d.native.clone();
+            let value = raw(v, d.contrast_max);
+            self.worker.submit(format!("c-{}", d.id), move || {
+                plat::ddc_set(&n, VCP_CONTRAST, value);
+            });
+        }
+    }
+
+    pub fn set_temperature_idx(&mut self, idx: usize, kelvin: i32) {
+        self.displays[idx].temperature = kelvin.clamp(TEMP_MIN, TEMP_MAX);
+        self.persist(idx);
+        self.apply_gamma_idx(idx);
+    }
+
+    pub fn set_brightness(&mut self, id: &str, v: i32) {
+        if let Some(i) = self.index_of(id) { self.set_brightness_idx(i, v) }
+    }
+    pub fn set_contrast(&mut self, id: &str, v: i32) {
+        if let Some(i) = self.index_of(id) { self.set_contrast_idx(i, v) }
+    }
+    pub fn set_temperature(&mut self, id: &str, v: i32) {
+        if let Some(i) = self.index_of(id) { self.set_temperature_idx(i, v) }
+    }
+
+    pub fn set_input(&mut self, id: &str, code: i32) {
+        let Some(idx) = self.index_of(id) else { return };
+        if self.displays[idx].mode != Mode::Ddc {
+            return;
+        }
+        self.displays[idx].input_code = code;
+        let n = self.displays[idx].native.clone();
+        self.profile_mut(id).last_input = code;
+        self.worker.submit(format!("i-{}", id), move || {
+            plat::ddc_set(&n, VCP_INPUT, code);
+        });
+        self.save_debounced();
+    }
+
+    pub fn reset(&mut self, id: &str) {
+        if let Some(i) = self.index_of(id) {
+            self.set_brightness_idx(i, 80);
+            self.set_contrast_idx(i, 50);
+            self.set_temperature_idx(i, 6500);
+        }
+    }
+
+    // --- Gamma (renk sıcaklığı + yazılımsal karartma)
+
+    pub fn apply_all_gamma(&self) {
+        for i in 0..self.displays.len() {
+            self.apply_gamma_idx(i);
+        }
+    }
+
+    pub fn apply_gamma_idx(&self, idx: usize) {
+        let d = &self.displays[idx];
+        let (r, g, b) = color::kelvin_to_rgb(d.temperature as f64);
+        let scale = if d.mode == Mode::Software {
+            (d.brightness as f64 / 100.0).max(plat::MIN_SOFT_SCALE)
+        } else {
+            1.0
+        };
+        plat::apply_gamma(&d.native, r * scale, g * scale, b * scale);
+    }
+
+    pub fn restore_gamma(&self) {
+        plat::restore_gamma();
+    }
+
+    // --- Hedefler / modlar
+
+    pub fn target_indices(&self, target: &str) -> Vec<usize> {
+        if target == ALL || target.is_empty() {
+            return (0..self.displays.len()).collect();
+        }
+        let t = target.to_lowercase();
+        let exact: Vec<usize> = (0..self.displays.len())
+            .filter(|&i| {
+                let d = &self.displays[i];
+                d.id == target || d.system_name.to_lowercase() == t || self.display_name(d).to_lowercase() == t
+            })
+            .collect();
+        if !exact.is_empty() {
+            return exact;
+        }
+        (0..self.displays.len())
+            .filter(|&i| {
+                let d = &self.displays[i];
+                d.system_name.to_lowercase().contains(&t) || self.display_name(d).to_lowercase().contains(&t)
+            })
+            .collect()
+    }
+
+    pub fn apply_levels(&mut self, target: &str, b: Option<i32>, c: Option<i32>, t: Option<i32>) {
+        for i in self.target_indices(target) {
+            if let Some(b) = b { self.set_brightness_idx(i, b) }
+            if let Some(c) = c { self.set_contrast_idx(i, c) }
+            if let Some(t) = t { self.set_temperature_idx(i, t) }
+        }
+    }
+
+    pub fn apply_preset(&mut self, p: &Preset) {
+        self.apply_levels(&p.target, p.brightness, p.contrast, p.temperature);
+    }
+
+    pub fn flush(&self) {
+        self.worker.flush();
+        std::thread::sleep(Duration::from_millis(250));
+        self.worker.flush();
+    }
+}

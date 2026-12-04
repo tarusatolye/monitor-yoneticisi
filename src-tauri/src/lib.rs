@@ -1,0 +1,425 @@
+pub mod automation;
+pub mod cli;
+pub mod color;
+pub mod display;
+pub mod state;
+
+#[cfg(target_os = "macos")]
+#[path = "macos.rs"]
+pub mod plat;
+#[cfg(target_os = "windows")]
+#[path = "windows.rs"]
+pub mod plat;
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[path = "other.rs"]
+pub mod plat;
+
+use crate::display::{DisplayDto, Manager};
+use crate::state::{AppRule, Config, InputAlias, Preset, Schedule, Settings};
+use serde::Serialize;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Emitter, LogicalSize, Manager as _, State};
+
+const POPUP_WIDTH: f64 = 340.0;
+
+struct AppState {
+    mgr: Arc<Mutex<Manager>>,
+    /// Tepsi simgesi dikdörtgeni (fiziksel px): x, y, w, h
+    tray_rect: Mutex<Option<(f64, f64, f64, f64)>>,
+    last_hidden: Mutex<Option<Instant>>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AppInfo {
+    version: String,
+    platform: String,
+    portable: bool,
+    config_path: String,
+}
+
+// ------------------------------------------------------------------ komutlar
+
+#[tauri::command]
+fn get_app_info() -> AppInfo {
+    AppInfo {
+        version: env!("CARGO_PKG_VERSION").to_string(),
+        platform: std::env::consts::OS.to_string(),
+        portable: state::is_portable(),
+        config_path: state::config_path().to_string_lossy().to_string(),
+    }
+}
+
+#[tauri::command]
+fn get_config(st: State<AppState>) -> Config {
+    st.mgr.lock().unwrap().config.clone()
+}
+
+#[tauri::command]
+fn get_displays(st: State<AppState>) -> Vec<DisplayDto> {
+    st.mgr.lock().unwrap().snapshot()
+}
+
+#[tauri::command]
+fn refresh_displays(st: State<AppState>, read_hardware: bool) -> Vec<DisplayDto> {
+    let mut m = st.mgr.lock().unwrap();
+    m.refresh(read_hardware);
+    m.snapshot()
+}
+
+#[tauri::command]
+fn set_brightness(st: State<AppState>, id: String, value: i32) {
+    st.mgr.lock().unwrap().set_brightness(&id, value);
+}
+
+#[tauri::command]
+fn set_contrast(st: State<AppState>, id: String, value: i32) {
+    st.mgr.lock().unwrap().set_contrast(&id, value);
+}
+
+#[tauri::command]
+fn set_temperature(st: State<AppState>, id: String, value: i32) {
+    st.mgr.lock().unwrap().set_temperature(&id, value);
+}
+
+#[tauri::command]
+fn set_input(st: State<AppState>, id: String, code: i32) {
+    st.mgr.lock().unwrap().set_input(&id, code);
+}
+
+#[tauri::command]
+fn set_all_brightness(st: State<AppState>, value: i32) -> Vec<DisplayDto> {
+    let mut m = st.mgr.lock().unwrap();
+    m.apply_levels(state::ALL, Some(value), None, None);
+    m.snapshot()
+}
+
+#[tauri::command]
+fn reset_display(st: State<AppState>, id: String) -> Vec<DisplayDto> {
+    let mut m = st.mgr.lock().unwrap();
+    m.reset(&id);
+    m.snapshot()
+}
+
+#[tauri::command]
+fn apply_preset(st: State<AppState>, id: String) -> Vec<DisplayDto> {
+    let mut m = st.mgr.lock().unwrap();
+    if let Some(p) = m.config.presets.iter().find(|p| p.id == id).cloned() {
+        m.apply_preset(&p);
+    }
+    m.snapshot()
+}
+
+#[tauri::command]
+fn update_settings(app: AppHandle, st: State<AppState>, settings: Settings) -> Settings {
+    let mut m = st.mgr.lock().unwrap();
+    let prev = m.config.settings.start_at_login;
+    m.config.settings = settings;
+    if m.config.settings.start_at_login != prev {
+        plat::set_login_item(m.config.settings.start_at_login);
+    }
+    m.save();
+    let s = m.config.settings.clone();
+    drop(m);
+    rebuild_tray_menu(&app, &s.language);
+    let _ = app.emit("config-changed", ());
+    s
+}
+
+#[tauri::command]
+fn save_presets(app: AppHandle, st: State<AppState>, presets: Vec<Preset>) {
+    let mut m = st.mgr.lock().unwrap();
+    m.config.presets = presets;
+    m.save();
+    drop(m);
+    let _ = app.emit("config-changed", ());
+}
+
+#[tauri::command]
+fn save_schedules(app: AppHandle, st: State<AppState>, schedules: Vec<Schedule>) {
+    let mut m = st.mgr.lock().unwrap();
+    m.config.schedules = schedules;
+    m.save();
+    drop(m);
+    let _ = app.emit("config-changed", ());
+}
+
+#[tauri::command]
+fn save_app_rules(app: AppHandle, st: State<AppState>, rules: Vec<AppRule>) {
+    let mut m = st.mgr.lock().unwrap();
+    m.config.app_rules = rules;
+    m.save();
+    drop(m);
+    let _ = app.emit("config-changed", ());
+}
+
+#[tauri::command]
+fn save_display_profile(app: AppHandle, st: State<AppState>, id: String, custom_name: String, input_aliases: Vec<InputAlias>) -> Vec<DisplayDto> {
+    let mut m = st.mgr.lock().unwrap();
+    let p = m.config.profiles.entry(id.clone()).or_insert_with(|| state::DisplayProfile { id, ..Default::default() });
+    p.custom_name = custom_name;
+    p.input_aliases = input_aliases;
+    m.save();
+    let snap = m.snapshot();
+    drop(m);
+    let _ = app.emit("config-changed", ());
+    snap
+}
+
+#[tauri::command]
+fn resize_popup(app: AppHandle, height: f64) {
+    if let Some(w) = app.get_webview_window("main") {
+        let h = height.clamp(120.0, 900.0);
+        let _ = w.set_size(LogicalSize::new(POPUP_WIDTH, h));
+        if w.is_visible().unwrap_or(false) {
+            position_popup(&app);
+        }
+    }
+}
+
+#[tauri::command]
+fn open_settings(app: AppHandle) {
+    show_settings(&app);
+}
+
+#[tauri::command]
+fn quit_app(app: AppHandle) {
+    app.exit(0);
+}
+
+// ------------------------------------------------------------------ pencere yönetimi
+
+fn position_popup(app: &AppHandle) {
+    let Some(win) = app.get_webview_window("main") else { return };
+    let st = app.state::<AppState>();
+    let rect = *st.tray_rect.lock().unwrap();
+    let Ok(size) = win.outer_size() else { return };
+    let (w, h) = (size.width as f64, size.height as f64);
+    let scale = win.scale_factor().unwrap_or(1.0);
+    let gap = 6.0 * scale;
+
+    let (cx, cy, ty, th) = match rect {
+        Some((x, y, rw, rh)) => (x + rw / 2.0, y + rh / 2.0, y, rh),
+        None => {
+            // Tepsi konumu bilinmiyor: birincil ekranın sağ alt köşesi
+            let Ok(Some(mon)) = app.primary_monitor() else { return };
+            let p = mon.position();
+            let s = mon.size();
+            (p.x as f64 + s.width as f64 - w / 2.0 - 12.0 * scale, p.y as f64 + s.height as f64 - 1.0, p.y as f64 + s.height as f64 - 48.0 * scale, 48.0 * scale)
+        }
+    };
+    let mon = app.monitor_from_point(cx, cy).ok().flatten().or_else(|| app.primary_monitor().ok().flatten());
+    let (mx, my, mw, mh) = match &mon {
+        Some(m) => (m.position().x as f64, m.position().y as f64, m.size().width as f64, m.size().height as f64),
+        None => (0.0, 0.0, 1920.0, 1080.0),
+    };
+    let x = (cx - w / 2.0).clamp(mx + 8.0 * scale, (mx + mw - w - 8.0 * scale).max(mx));
+    // Tepsi ekranın alt yarısındaysa (Windows) pencere yukarı, değilse (macOS menü çubuğu) aşağı açılır.
+    let y = if cy > my + mh / 2.0 { ty - h - gap } else { ty + th + gap };
+    let _ = win.set_position(tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32));
+}
+
+fn show_popup(app: &AppHandle) {
+    let Some(win) = app.get_webview_window("main") else { return };
+    position_popup(app);
+    let _ = win.show();
+    let _ = win.set_focus();
+    // Donanım değerlerini arka planda yeniden oku (kullanıcı fiziksel tuşlarla değiştirmiş olabilir)
+    let mgr = app.state::<AppState>().mgr.clone();
+    let app2 = app.clone();
+    std::thread::spawn(move || {
+        mgr.lock().unwrap().refresh(true);
+        let _ = app2.emit("displays-changed", ());
+    });
+}
+
+fn toggle_popup(app: &AppHandle) {
+    let Some(win) = app.get_webview_window("main") else { return };
+    if win.is_visible().unwrap_or(false) {
+        let _ = win.hide();
+        return;
+    }
+    // Odak kaybıyla az önce kapandıysa aynı tıklamada yeniden açma
+    let recent = app
+        .state::<AppState>()
+        .last_hidden
+        .lock()
+        .unwrap()
+        .map(|t| t.elapsed() < Duration::from_millis(300))
+        .unwrap_or(false);
+    if !recent {
+        show_popup(app);
+    }
+}
+
+fn show_settings(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.hide();
+    }
+    if let Some(w) = app.get_webview_window("settings") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+    }
+}
+
+fn menu_labels(lang: &str) -> (&'static str, &'static str, &'static str) {
+    if lang == "en" {
+        ("Open", "Settings…", "Quit")
+    } else {
+        ("Aç", "Ayarlar…", "Çık")
+    }
+}
+
+fn build_menu(app: &AppHandle, lang: &str) -> tauri::Result<Menu<tauri::Wry>> {
+    let (open, settings, quit) = menu_labels(lang);
+    let open_i = MenuItem::with_id(app, "open", open, true, None::<&str>)?;
+    let settings_i = MenuItem::with_id(app, "settings", settings, true, None::<&str>)?;
+    let quit_i = MenuItem::with_id(app, "quit", quit, true, None::<&str>)?;
+    Menu::with_items(app, &[&open_i, &settings_i, &quit_i])
+}
+
+fn rebuild_tray_menu(app: &AppHandle, lang: &str) {
+    if let Some(tray) = app.tray_by_id("main") {
+        if let Ok(menu) = build_menu(app, lang) {
+            let _ = tray.set_menu(Some(menu));
+        }
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn tray_icon_bytes() -> &'static [u8] {
+    if plat::taskbar_is_light() {
+        include_bytes!("../icons/tray-dark.png")
+    } else {
+        include_bytes!("../icons/tray-white.png")
+    }
+}
+#[cfg(not(target_os = "windows"))]
+fn tray_icon_bytes() -> &'static [u8] {
+    include_bytes!("../icons/tray-template.png")
+}
+
+// ------------------------------------------------------------------ giriş noktası
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let config = state::load_config();
+    let lang = config.settings.language.clone();
+    let mgr = Arc::new(Mutex::new(Manager::new(config)));
+
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            show_popup(app);
+        }))
+        .manage(AppState { mgr: mgr.clone(), tray_rect: Mutex::new(None), last_hidden: Mutex::new(None) })
+        .setup(move |app| {
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
+            let handle = app.handle().clone();
+            let menu = build_menu(&handle, &lang)?;
+            let mut tray = TrayIconBuilder::with_id("main")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .tooltip("Parlaklık Yöneticisi");
+            if let Ok(img) = tauri::image::Image::from_bytes(tray_icon_bytes()) {
+                #[cfg(target_os = "macos")]
+                {
+                    tray = tray.icon_templated(img);
+                }
+                #[cfg(not(target_os = "macos"))]
+                {
+                    tray = tray.icon(img);
+                }
+            } else if let Some(icon) = app.default_window_icon() {
+                tray = tray.icon(icon.clone());
+            }
+            tray.on_menu_event(|app, event| match event.id.as_ref() {
+                "open" => show_popup(app),
+                "settings" => show_settings(app),
+                "quit" => app.exit(0),
+                _ => {}
+            })
+            .on_tray_icon_event(|tray, event| {
+                if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, rect, .. } = event {
+                    let app = tray.app_handle();
+                    let scale = app
+                        .get_webview_window("main")
+                        .and_then(|w| w.scale_factor().ok())
+                        .unwrap_or(1.0);
+                    let p = rect.position.to_physical::<f64>(scale);
+                    let s = rect.size.to_physical::<f64>(scale);
+                    *app.state::<AppState>().tray_rect.lock().unwrap() = Some((p.x, p.y, s.width, s.height));
+                    toggle_popup(app);
+                }
+            })
+            .build(app)?;
+
+            // Açılışta donanımı arka planda oku, sonra arayüze haber ver
+            let mgr_init = mgr.clone();
+            let h2 = handle.clone();
+            std::thread::spawn(move || {
+                mgr_init.lock().unwrap().refresh(true);
+                let _ = h2.emit("displays-changed", ());
+            });
+
+            let h3 = handle.clone();
+            automation::start(
+                mgr.clone(),
+                Arc::new(move || {
+                    let _ = h3.emit("displays-changed", ());
+                }),
+            );
+            Ok(())
+        })
+        .on_window_event(|window, event| match event {
+            tauri::WindowEvent::Focused(false) if window.label() == "main" => {
+                let _ = window.hide();
+                *window.app_handle().state::<AppState>().last_hidden.lock().unwrap() = Some(Instant::now());
+            }
+            tauri::WindowEvent::CloseRequested { api, .. } if window.label() == "settings" => {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+            _ => {}
+        })
+        .invoke_handler(tauri::generate_handler![
+            get_app_info,
+            get_config,
+            get_displays,
+            refresh_displays,
+            set_brightness,
+            set_contrast,
+            set_temperature,
+            set_input,
+            set_all_brightness,
+            reset_display,
+            apply_preset,
+            update_settings,
+            save_presets,
+            save_schedules,
+            save_app_rules,
+            save_display_profile,
+            resize_popup,
+            open_settings,
+            quit_app
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building parlaklik-yoneticisi");
+
+    app.run(|handle, event| {
+        if let tauri::RunEvent::Exit = event {
+            if let Some(st) = handle.try_state::<AppState>() {
+                if let Ok(m) = st.mgr.lock() {
+                    m.flush();
+                    m.save();
+                    m.restore_gamma();
+                }
+            }
+        }
+    });
+}

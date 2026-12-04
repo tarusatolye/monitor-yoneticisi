@@ -1,0 +1,157 @@
+//! Komut satırı (Parla ile aynı): --probe, --self-test, --set-brightness, --set-contrast, --set-temp, --apply-preset
+
+use crate::color;
+use crate::display::{Manager, Mode, Worker};
+use crate::plat;
+use crate::state::{self, Config};
+use std::sync::{Arc, Mutex};
+
+const KNOWN: &[&str] = &[
+    "--probe", "--self-test", "--set-brightness", "--set-contrast", "--set-temp", "--apply-preset", "--help", "-h",
+];
+
+/// CLI komutu çalıştıysa true (arayüz başlatılmamalı). Çıkış kodunu döndürür.
+pub fn run(args: &[String]) -> Option<i32> {
+    let cmd = args.first()?.to_lowercase();
+    if !KNOWN.contains(&cmd.as_str()) {
+        return None;
+    }
+    let option = |name: &str| -> Option<String> {
+        args.iter().position(|a| a.eq_ignore_ascii_case(name)).and_then(|i| args.get(i + 1)).cloned()
+    };
+    let target = option("--display").unwrap_or_else(|| state::ALL.to_string());
+
+    match cmd.as_str() {
+        "--help" | "-h" => {
+            println!(
+                "Parlaklık Yöneticisi {}\n  --probe                        ekranları ve denetim modlarını listele (yalnız okur)\n  --self-test                    iç denetimleri çalıştır\n  --set-brightness N [--display AD]\n  --set-contrast N   [--display AD]\n  --set-temp K       [--display AD]   (2700-9300)\n  --apply-preset AD",
+                env!("CARGO_PKG_VERSION")
+            );
+            Some(0)
+        }
+        "--probe" => {
+            let mut m = Manager::new(state::load_config());
+            m.refresh_readonly();
+            println!("Parlaklık Yöneticisi {} | Detected Displays: {}", env!("CARGO_PKG_VERSION"), m.displays.len());
+            for d in &m.displays {
+                println!(
+                    " - [{}] {} | Mode={} | Internal={} | Bright={}% (max {}) | Contrast={}% (HW={}) | Temp={}K | Input=0x{:02X}",
+                    d.id,
+                    m.display_name(d),
+                    match d.mode { Mode::Ddc => "DDC/CI", Mode::Builtin => "Builtin", Mode::Software => "Software" },
+                    d.builtin,
+                    d.brightness,
+                    d.bright_max,
+                    d.contrast,
+                    d.has_contrast,
+                    d.temperature,
+                    d.input_code
+                );
+            }
+            if m.displays.is_empty() {
+                println!("no displays");
+            }
+            Some(0)
+        }
+        "--self-test" => Some(self_test()),
+        _ => {
+            let value = args.get(1).and_then(|v| v.parse::<i32>().ok());
+            let mut m = Manager::new(state::load_config());
+            m.refresh(false);
+            match cmd.as_str() {
+                "--set-brightness" | "--set-contrast" | "--set-temp" => {
+                    let Some(n) = value else {
+                        eprintln!("missing value");
+                        return Some(2);
+                    };
+                    match cmd.as_str() {
+                        "--set-brightness" => m.apply_levels(&target, Some(n), None, None),
+                        "--set-contrast" => m.apply_levels(&target, None, Some(n), None),
+                        _ => m.apply_levels(&target, None, None, Some(n)),
+                    }
+                }
+                _ => {
+                    let Some(name) = args.get(1) else {
+                        eprintln!("missing value");
+                        return Some(2);
+                    };
+                    let found = m
+                        .config
+                        .presets
+                        .iter()
+                        .find(|p| p.key.eq_ignore_ascii_case(name) || p.name.eq_ignore_ascii_case(name))
+                        .cloned()
+                        .or_else(|| {
+                            // Yerelleştirilmiş varsayılan adlar
+                            let alias = match name.to_lowercase().as_str() {
+                                "film" => "movie",
+                                "gün ışığı" | "gun isigi" => "daylight",
+                                "çalışma" | "calisma" => "work",
+                                "gece" => "night",
+                                _ => "",
+                            };
+                            m.config.presets.iter().find(|p| p.key == alias).cloned()
+                        });
+                    match found {
+                        Some(p) => m.apply_preset(&p),
+                        None => {
+                            eprintln!("preset not found");
+                            return Some(1);
+                        }
+                    }
+                }
+            }
+            m.flush();
+            m.save();
+            Some(0)
+        }
+    }
+}
+
+fn self_test() -> i32 {
+    let mut failures = 0;
+    let mut check = |name: &str, ok: bool| {
+        println!("{} {}", if ok { "PASS" } else { "FAIL" }, name);
+        if !ok {
+            failures += 1;
+        }
+    };
+    let n = color::kelvin_to_rgb(6500.0);
+    check("6500K neutral", (n.0 - 1.0).abs() < 0.01 && (n.1 - 1.0).abs() < 0.01 && (n.2 - 1.0).abs() < 0.01);
+    let w = color::kelvin_to_rgb(3000.0);
+    check("3000K is warm (r>b)", w.0 > w.2);
+    let c = color::kelvin_to_rgb(9300.0);
+    check("9300K is cool (b>r)", c.2 > c.0);
+    let lo = color::kelvin_to_rgb(2700.0);
+    check("2700K warmer than 3000K", lo.2 < w.2);
+
+    let cfg = Config::default();
+    let json = serde_json::to_string(&cfg).unwrap_or_default();
+    check("settings round-trip", serde_json::from_str::<Config>(&json).is_ok());
+    check("partial JSON loads with defaults", serde_json::from_str::<Config>("{\"settings\":{\"language\":\"en\"}}").map(|c| c.presets.len() == 4).unwrap_or(false));
+    check("default presets", cfg.presets.len() == 4);
+    check("default language is tr", cfg.settings.language == "tr");
+
+    // Yazma işçisi: aynı anahtardaki işler birleştirilmeli, son değer kazanmalı
+    let w = Worker::new();
+    let log = Arc::new(Mutex::new(Vec::<i32>::new()));
+    for v in [10, 20, 30] {
+        let l = log.clone();
+        w.submit("k".into(), move || l.lock().unwrap().push(v));
+    }
+    w.flush();
+    check("worker coalesces to last value", *log.lock().unwrap() == vec![30]);
+
+    // Hedef eşleme
+    let mut m = Manager::new(Config::default());
+    m.refresh(false);
+    check("target __ALL__ selects all", m.target_indices(state::ALL).len() == m.displays.len());
+    check("unknown target selects none", m.target_indices("__yok__").is_empty());
+
+    let (hhmm, day) = plat::local_time();
+    check("local time format", hhmm.len() == 5 && day.len() == 10);
+    check("platform enumerate does not crash", { let _ = plat::enumerate(); true });
+    check("config path resolvable", !state::config_path().as_os_str().is_empty());
+
+    if failures > 0 { 1 } else { 0 }
+}

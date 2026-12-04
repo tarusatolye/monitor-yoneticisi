@@ -1,0 +1,249 @@
+//! Ayar modeli ve JSON kalıcılığı (Parla SettingsManager / Settings.swift karşılığı).
+
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::fs;
+use std::path::PathBuf;
+
+pub const ALL: &str = "__ALL__";
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct InputAlias {
+    pub code: i32,
+    pub name: String,
+    pub enabled: bool,
+}
+impl Default for InputAlias {
+    fn default() -> Self {
+        Self { code: 0, name: String::new(), enabled: true }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DisplayProfile {
+    pub id: String,
+    pub custom_name: String,
+    pub brightness: i32,
+    pub contrast: i32,
+    pub temperature: i32,
+    pub last_input: i32,
+    pub input_aliases: Vec<InputAlias>,
+}
+impl Default for DisplayProfile {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            custom_name: String::new(),
+            brightness: 80,
+            contrast: 50,
+            temperature: 6500,
+            last_input: 0,
+            input_aliases: vec![],
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Preset {
+    pub id: String,
+    pub key: String,
+    pub name: String,
+    pub target: String,
+    pub brightness: Option<i32>,
+    pub contrast: Option<i32>,
+    pub temperature: Option<i32>,
+}
+impl Default for Preset {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            key: String::new(),
+            name: String::new(),
+            target: ALL.into(),
+            brightness: None,
+            contrast: None,
+            temperature: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Schedule {
+    pub id: String,
+    pub enabled: bool,
+    pub time: String,
+    pub target: String,
+    pub brightness: Option<i32>,
+    pub contrast: Option<i32>,
+    pub temperature: Option<i32>,
+}
+impl Default for Schedule {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            enabled: true,
+            time: "08:00".into(),
+            target: ALL.into(),
+            brightness: None,
+            contrast: None,
+            temperature: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AppRule {
+    pub id: String,
+    pub enabled: bool,
+    /// macOS: bundle id (org.videolan.vlc) · Windows: exe adı (vlc.exe)
+    pub app_id: String,
+    pub target: String,
+    pub brightness: Option<i32>,
+    pub contrast: Option<i32>,
+    pub temperature: Option<i32>,
+}
+impl Default for AppRule {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            enabled: true,
+            app_id: String::new(),
+            target: ALL.into(),
+            brightness: None,
+            contrast: None,
+            temperature: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Settings {
+    pub language: String,
+    pub theme: String,
+    pub start_at_login: bool,
+}
+impl Default for Settings {
+    fn default() -> Self {
+        Self { language: "tr".into(), theme: "system".into(), start_at_login: false }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Config {
+    pub settings: Settings,
+    pub profiles: HashMap<String, DisplayProfile>,
+    pub presets: Vec<Preset>,
+    pub schedules: Vec<Schedule>,
+    pub app_rules: Vec<AppRule>,
+}
+
+pub fn default_presets() -> Vec<Preset> {
+    let mk = |key: &str, b: i32, c: Option<i32>, t: i32| Preset {
+        id: key.to_string(),
+        key: key.to_string(),
+        name: String::new(), // boşsa arayüz yerelleştirilmiş adı kullanır
+        target: ALL.into(),
+        brightness: Some(b),
+        contrast: c,
+        temperature: Some(t),
+    };
+    vec![
+        mk("movie", 25, Some(50), 3600),
+        mk("daylight", 90, Some(50), 6500),
+        mk("work", 70, Some(50), 5600),
+        mk("night", 30, None, 3800),
+    ]
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            settings: Settings::default(),
+            profiles: HashMap::new(),
+            presets: default_presets(),
+            schedules: vec![],
+            app_rules: vec![],
+        }
+    }
+}
+
+/// Windows'ta `portable.flag` exe yanındaysa veriler exe yanındaki `data` klasöründe tutulur.
+pub fn is_portable() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                return dir.join("portable.flag").exists();
+            }
+        }
+    }
+    false
+}
+
+pub fn config_path() -> PathBuf {
+    #[cfg(target_os = "windows")]
+    {
+        if is_portable() {
+            if let Ok(exe) = std::env::current_exe() {
+                if let Some(dir) = exe.parent() {
+                    return dir.join("data").join("config.json");
+                }
+            }
+        }
+        if let Ok(appdata) = std::env::var("APPDATA") {
+            return PathBuf::from(appdata).join("ParlaklikYoneticisi").join("config.json");
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(home) = std::env::var("HOME") {
+            return PathBuf::from(home)
+                .join("Library")
+                .join("Application Support")
+                .join("ParlaklikYoneticisi")
+                .join("config.json");
+        }
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        return PathBuf::from(home).join(".config").join("parlaklik-yoneticisi").join("config.json");
+    }
+    PathBuf::from("parlaklik-yoneticisi-config.json")
+}
+
+pub fn load_config() -> Config {
+    if let Ok(raw) = fs::read_to_string(config_path()) {
+        if let Ok(mut cfg) = serde_json::from_str::<Config>(&raw) {
+            if cfg.presets.is_empty() {
+                cfg.presets = default_presets();
+            }
+            return cfg;
+        }
+    }
+    Config::default()
+}
+
+pub fn save_config(cfg: &Config) {
+    let path = config_path();
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(cfg) {
+        let tmp = path.with_extension("json.tmp");
+        if fs::write(&tmp, json).is_ok() {
+            let _ = fs::rename(&tmp, &path);
+        }
+    }
+}
+
+pub fn new_id() -> String {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    let n = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    format!("{:x}", n)
+}
