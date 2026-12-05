@@ -11,3 +11,5 @@ export { GenelBolumu, type GenelBolumuProps } from './GenelBolumu';
 export { GuncellemeKarti, type GuncellemeDurumu, type GuncellemeKartiProps } from './GuncellemeKarti';
 export { HakkindaBolumu, type HakkindaBolumuProps, type UcuncuTaraf } from './HakkindaBolumu';
 export { at, sade, AYAR_TR, AYAR_EN, type AyarDili, type AyarAnahtari } from './ayarlar.i18n';
+export { UygulamaKabugu, type UygulamaKabuguProps, type KabukKipi } from './UygulamaKabugu';
+export { BosDurum, type BosDurumProps } from './BosDurum';

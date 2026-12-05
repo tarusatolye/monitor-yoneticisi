@@ -4,7 +4,7 @@ import { AyarSatiri } from './AyarSatiri';
 import { at, sade, type AyarDili } from './ayarlar.i18n';
 
 /**
- * HakkindaBolumu — «Hakkında» sekmesinin içeriği: simge, «tarus <Ad>», sürüm («v»siz), açıklama,
+ * HakkindaBolumu — «Hakkında» sekmesinin içeriği: simge, <Ad> («tarus» öneki yok), sürüm («v»siz), açıklama,
  * Kaynak Kodu (depo), Kullanım Sözleşmesi, Lisans, üçüncü taraf atıfları; en altta `guncelleme` yuvası
  * (GuncellemeKarti). «Hata bildir» yok (masaüstü standardı §3).
  */
@@ -44,7 +44,7 @@ export const HakkindaBolumu: FC<HakkindaBolumuProps> = ({
         <div className="tarus-ayar-kimlik">
           <div className="tarus-ayar-kimlik-simge">{simge}</div>
           <div className="tarus-ayar-kimlik-metin">
-            <div className="tarus-ayar-kimlik-ad">tarus {uygulama}</div>
+            <div className="tarus-ayar-kimlik-ad">{uygulama}</div>
             <div className="tarus-ayar-satir-aciklama">{at(dil, 'surum')} {sade(surum)}</div>
           </div>
         </div>

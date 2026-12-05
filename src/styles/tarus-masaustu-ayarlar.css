@@ -4,6 +4,13 @@
    --muted, --card, --bdr-* (+ --fs-*, --ovl-*, --danger, --input-bg, --t-fast, --yuzey-*). Kit ölçüleri aşağıdaki
    `--ayar-*` değişkenlerinde, yine token aritmetiğiyle tanımlanır; uygulama bunları ezmez. */
 
+/* ---- Vurgu rengi: uygulama token'ından (karar 2026-12-05) ----
+   Uygulama `app.css`'te yalnız `:root { --uygulama-renk: <marka.json renk>; }` tanımlar. Kabuk ve Ayarlar kapsamında
+   `--accent` bu renge bağlanır; ana pencere ve Ayarlar aynı vurguyu görür. Token yoksa temanın `--accent`'i kalır.
+   (`--kabuk-vurgu` :root'ta çözülür; `--accent`'i kendine bağlamak döngü olurdu, bu yüzden ara değişken.) */
+:root { --kabuk-vurgu: var(--uygulama-renk, var(--accent)); --kabuk-vurgu-acik: color-mix(in srgb, var(--kabuk-vurgu) 70%, white); }
+.tarus-kabuk, .tarus-ayar-sayfa { --accent: var(--kabuk-vurgu); --accent-lt: var(--kabuk-vurgu-acik); --action-primary: var(--kabuk-vurgu); }
+
 .tarus-ayar-sayfa {
   --ayar-cizgi: calc(var(--sp-1) / 4);               /* 1 */
   --ayar-yan-genislik: calc(var(--sp-8) * 6);        /* 192 */
@@ -141,3 +148,84 @@
 .tarus-ayar-durum.is-hata { color: var(--danger-text, var(--danger)); }
 .tarus-ayar-ilerleme { height: var(--sp-1); border-radius: var(--r-pill); background: var(--ovl-4); overflow: hidden; }
 .tarus-ayar-ilerleme > span { display: block; height: 100%; background: var(--accent); transition: width var(--t-fast); }
+
+
+/* ================= Uygulama kabuğu (UygulamaKabugu) ================= */
+.tarus-kabuk {
+  --kabuk-cizgi: calc(var(--sp-1) / 4);                /* 1 */
+  --kabuk-baslik-h: calc(var(--sp-8) + var(--sp-2));   /* 40 */
+  --kabuk-arac-h: calc(var(--sp-8) + var(--sp-2));     /* 40 */
+  --kabuk-durum-h: calc(var(--sp-6));                  /* 24 */
+  --kabuk-yan-genislik: calc(var(--sp-8) * 6);         /* 192 */
+  --kabuk-simge: calc(var(--sp-6));                    /* 24 */
+  --kabuk-ikon: var(--sp-4);                           /* 16: tek ikon boyutu */
+
+  display: flex; flex-direction: column; min-height: 0; background: var(--bg); color: var(--text);
+  font-size: var(--fs-md); box-sizing: border-box;
+}
+.tarus-kabuk *, .tarus-kabuk *::before, .tarus-kabuk *::after { box-sizing: border-box; }
+.tarus-kabuk svg { width: var(--kabuk-ikon); height: var(--kabuk-ikon); flex-shrink: 0; }
+.tarus-kabuk button { font-family: inherit; }
+.tarus-kabuk.is-tam { height: 100vh; }
+
+.tarus-kabuk-baslik {
+  display: flex; align-items: center; gap: var(--sp-2); min-height: var(--kabuk-baslik-h); padding: 0 var(--sp-3);
+  border-bottom: var(--kabuk-cizgi) solid var(--bdr-1); background: var(--card); flex-shrink: 0;
+}
+.tarus-kabuk-marka-simge { width: var(--kabuk-simge); height: var(--kabuk-simge); flex-shrink: 0; }
+.tarus-kabuk-marka-simge > img, .tarus-kabuk-marka-simge > svg { width: 100%; height: 100%; border-radius: var(--r-marka); }
+.tarus-kabuk-marka-ad { min-width: 0; font-size: var(--fs-md); font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarus-kabuk-baslik-sag { margin-left: auto; display: flex; align-items: center; gap: var(--sp-1); flex-shrink: 0; }
+
+.tarus-kabuk-arac {
+  display: flex; align-items: center; gap: var(--sp-2); min-height: var(--kabuk-arac-h); padding: var(--sp-1) var(--sp-3);
+  border-bottom: var(--kabuk-cizgi) solid var(--bdr-1); background: var(--bg); flex-shrink: 0;
+}
+
+.tarus-kabuk-govde { display: flex; flex: 1; min-height: 0; }
+.tarus-kabuk-yan {
+  width: var(--kabuk-yan-genislik); flex-shrink: 0; overflow-y: auto; padding: var(--sp-3);
+  background: var(--card); border-right: var(--kabuk-cizgi) solid var(--bdr-1);
+}
+.tarus-kabuk-icerik { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: var(--sp-3); }
+
+.tarus-kabuk-durum {
+  display: flex; align-items: center; gap: var(--sp-3); min-height: var(--kabuk-durum-h); padding: 0 var(--sp-3);
+  border-top: var(--kabuk-cizgi) solid var(--bdr-1); background: var(--card); color: var(--muted);
+  font-size: var(--fs-xs); flex-shrink: 0;
+}
+
+/* Kompakt kip (popup): aynı bileşenler, sıkı ölçü; yükseklik içeriğe göre, genişliği uygulama verir. */
+.tarus-kabuk.is-kompakt {
+  --kabuk-baslik-h: calc(var(--sp-8));                 /* 32 */
+  --kabuk-arac-h: calc(var(--sp-8));
+  --kabuk-simge: calc(var(--sp-5));                    /* 20 */
+  --kabuk-durum-h: calc(var(--sp-5) + var(--sp-1));    /* 24 */
+  background: var(--yuzey-panel); border: var(--kabuk-cizgi) solid var(--bdr-2); border-radius: var(--r-lg); overflow: hidden;
+}
+.tarus-kabuk.is-kompakt .tarus-kabuk-baslik { padding: 0 var(--sp-2); background: transparent; }
+.tarus-kabuk.is-kompakt .tarus-kabuk-marka-ad { font-size: var(--fs-sm); }
+.tarus-kabuk.is-kompakt .tarus-kabuk-icerik { overflow: visible; padding: var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-2); }
+.tarus-kabuk.is-kompakt .tarus-kabuk-govde { flex: none; }
+.tarus-kabuk.is-kompakt .tarus-kabuk-durum { padding: 0 var(--sp-3); background: transparent; }
+
+/* Kabuk araç düğmesi (SimgeDugmesi ile aynı kare; başlık/araç yuvasında) */
+.tarus-kabuk .tarus-ayar-dugme.is-simge { background: transparent; border-color: transparent; color: var(--muted); }
+.tarus-kabuk .tarus-ayar-dugme.is-simge:hover:not(:disabled) { background: var(--ovl-3); color: var(--text); }
+
+/* ================= Boş durum (BosDurum) ================= */
+.tarus-bos-durum {
+  --bos-simge: calc(var(--sp-8) * 2);     /* 64: ikon karosu */
+  --bos-ikon: calc(var(--sp-8));          /* 32: karo içindeki ikon */
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2);
+  padding: var(--sp-8) var(--sp-6); text-align: center;
+}
+.tarus-bos-durum-simge {
+  width: var(--bos-simge); height: var(--bos-simge); display: grid; place-items: center; border-radius: var(--r-xl);
+  background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent-lt);
+}
+.tarus-bos-durum-simge svg { width: var(--bos-ikon); height: var(--bos-ikon); stroke-width: 1.75; }
+.tarus-bos-durum-baslik { margin: 0; font-size: var(--fs-lg, var(--fs-md)); font-weight: 600; color: var(--text); }
+.tarus-bos-durum-aciklama { margin: 0; max-width: calc(var(--sp-8) * 10); font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); }
+.tarus-bos-durum-eylem { margin-top: var(--sp-2); display: flex; justify-content: center; }
+.tarus-bos-durum.is-kompakt { --bos-simge: calc(var(--sp-8) + var(--sp-2)); --bos-ikon: var(--sp-5); padding: var(--sp-4) var(--sp-3); gap: var(--sp-1); }
