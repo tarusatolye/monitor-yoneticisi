@@ -1,0 +1,211 @@
+/* tarus-kabuk · tarus-taban.css — ortak TABAN kuralları (kabuk 0.6.16)
+   ─────────────────────────────────────────────────────────────────────────
+   Boşluk/yazı/geçiş/gölge token takma adları, atomik token sınıfları, harf
+   aralığı ve marka kuralı, body tabanı, .glass, açılış animasyonları, doğal
+   select ve sayı girişleri. Kaynak: Pusula 1.9.40'ta index.html satır içi
+   stilinden ayrılan styles/kabuk-yamasi-taban.css (kurallar aynen).
+
+   SIRA ÖNEMLİ: uygulamanın giriş CSS'inde kabuk dosyalarından (tarus.css …)
+   ÖNCE içe aktarılır; kabuğun aynı özellikleri yazan kuralları (ör. tarus.css
+   --fs-md, tarus-duzen.css body taşması) bunları ezer. Katmansız (unlayered)
+   kalmalı: Tailwind katmanlı yardımcılarını bilerek ezer.
+   Kullanan: Pusula. Diğer uygulamalara 8 tema görsel kontrolüyle alınır.
+   Uygulamalara birebir kopyalanır; değişiklik önce burada yapılır. */
+
+/* Native form elements — tema uyumlu */
+select, select option {
+    color-scheme: dark;
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+}
+select:focus { outline: none; }
+
+/* Number input spinner okları — tema uyumsuz, gizle */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type=number] { -moz-appearance: textfield; }
+.theme-modern select, .theme-sand select, .theme-sage select,
+.theme-modern select option, .theme-sand select option, .theme-sage select option { color-scheme: light; }
+
+:root {
+    /* Renk, radius, page-padding tokenları artık tek kaynak: index.css (7 temalı sistem). */
+
+    /* — Gap alias'ları — */
+    --gap-xs:  6px;
+    --gap-sm:  8px;
+    --gap-md: 12px;
+    --gap-lg: 16px;
+    --gap-xl: 24px;
+
+    /* — Tailwind utility alias'ları — portal parity — */
+    --p-xs:  6px;
+    --p-s:   8px;
+    --p-m:   12px;
+    --p-l:   16px;
+    --p-xl:  24px;
+
+    /* — tarus.md §10 Font boyutları — */
+    --fs-nano:    9px;
+    --fs-tiny:   10px;
+    --fs-xs:     11px;
+    --fs-sm:     12px;
+    --fs-md:     13px;
+    --fs-lg:     15px;
+    --fs-xl:     17px;
+    --fs-2xl:    22px;
+    --fs-3xl:    28px;
+
+    /* — Portal parity font alias'ları — */
+    --f-nano: 10px;
+    --f-xs:   12px;
+    --f-sm:   14px;
+    --f-lg:   20px;
+
+    /* — tarus.md §13 Geçişler — */
+    --t-fast:   150ms ease;
+    --t-normal: 250ms cubic-bezier(.25,1,.5,1);
+    --t-slow:   500ms cubic-bezier(.22,1,.36,1);
+
+    /* — tarus.md §14 Gölgeler — */
+    --sh-sm: 0 4px 12px rgba(0,0,0,.3);
+    --sh-md: 0 12px 28px rgba(0,0,0,.4);
+    --sh-lg: 0 20px 60px rgba(0,0,0,.6);
+}
+
+/* Atomik Tipografi Sınıfları */
+.text-nano { font-size: var(--f-nano) !important; }
+.text-tiny { font-size: var(--fs-tiny) !important; }
+.text-xs   { font-size: var(--f-xs) !important; }
+.text-sm   { font-size: var(--f-sm) !important; }
+.text-lg   { font-size: var(--f-lg) !important; }
+.rounded-xs { border-radius: 6px !important; }
+.rounded-m  { border-radius: 8px !important; }
+.rounded-l  { border-radius: var(--radius) !important; }
+
+/* Padding Tokens */
+.p-xs  { padding: var(--p-xs) !important; }
+.px-xs { padding-left: var(--p-xs) !important; padding-right: var(--p-xs) !important; }
+.py-xs { padding-top: var(--p-xs) !important; padding-bottom: var(--p-xs) !important; }
+.pt-xs { padding-top: var(--p-xs) !important; }
+.pb-xs { padding-bottom: var(--p-xs) !important; }
+.pl-xs { padding-left: var(--p-xs) !important; }
+.pr-xs { padding-right: var(--p-xs) !important; }
+.p-s   { padding: var(--p-s) !important; }
+.px-s  { padding-left: var(--p-s) !important; padding-right: var(--p-s) !important; }
+.py-s  { padding-top: var(--p-s) !important; padding-bottom: var(--p-s) !important; }
+.pt-s  { padding-top: var(--p-s) !important; }
+.pb-s  { padding-bottom: var(--p-s) !important; }
+.pl-s  { padding-left: var(--p-s) !important; }
+.pr-s  { padding-right: var(--p-s) !important; }
+.p-m   { padding: var(--p-m) !important; }
+.px-m  { padding-left: var(--p-m) !important; padding-right: var(--p-m) !important; }
+.py-m  { padding-top: var(--p-m) !important; padding-bottom: var(--p-m) !important; }
+.pt-m  { padding-top: var(--p-m) !important; }
+.pb-m  { padding-bottom: var(--p-m) !important; }
+.pl-m  { padding-left: var(--p-m) !important; }
+.pr-m  { padding-right: var(--p-m) !important; }
+.p-l   { padding: var(--p-l) !important; }
+.px-l  { padding-left: var(--p-l) !important; padding-right: var(--p-l) !important; }
+.py-l  { padding-top: var(--p-l) !important; padding-bottom: var(--p-l) !important; }
+.pt-l  { padding-top: var(--p-l) !important; }
+.pb-l  { padding-bottom: var(--p-l) !important; }
+.pl-l  { padding-left: var(--p-l) !important; }
+.pr-l  { padding-right: var(--p-l) !important; }
+.p-xl  { padding: var(--p-xl) !important; }
+.px-xl { padding-left: var(--p-xl) !important; padding-right: var(--p-xl) !important; }
+.py-xl { padding-top: var(--p-xl) !important; padding-bottom: var(--p-xl) !important; }
+.pt-xl { padding-top: var(--p-xl) !important; }
+.pb-xl { padding-bottom: var(--p-xl) !important; }
+.pl-xl { padding-left: var(--p-xl) !important; }
+.pr-xl { padding-right: var(--p-xl) !important; }
+/* Gap Tokens */
+.gap-xs { gap: var(--p-xs) !important; }
+.gap-s  { gap: var(--p-s) !important; }
+.gap-m  { gap: var(--p-m) !important; }
+.gap-l  { gap: var(--p-l) !important; }
+.gap-xl { gap: var(--p-xl) !important; }
+/* Space-Y Tokens */
+.space-y-xs > * + * { margin-top: var(--p-xs) !important; }
+.space-y-s  > * + * { margin-top: var(--p-s) !important; }
+.space-y-m  > * + * { margin-top: var(--p-m) !important; }
+.space-y-l  > * + * { margin-top: var(--p-l) !important; }
+.space-y-xl > * + * { margin-top: var(--p-xl) !important; }
+/* Margin-Bottom Tokens */
+.mb-xs { margin-bottom: var(--p-xs) !important; }
+.mb-s  { margin-bottom: var(--p-s) !important; }
+.mb-m  { margin-bottom: var(--p-m) !important; }
+.mb-l  { margin-bottom: var(--p-l) !important; }
+.mb-xl { margin-bottom: var(--p-xl) !important; }
+/* Margin-Top Tokens */
+.mt-xs { margin-top: var(--p-xs) !important; }
+.mt-s  { margin-top: var(--p-s) !important; }
+.mt-m  { margin-top: var(--p-m) !important; }
+.mt-l  { margin-top: var(--p-l) !important; }
+.mt-xl { margin-top: var(--p-xl) !important; }
+.mt-tarus { margin-top: var(--page-padding) !important; }
+
+* { letter-spacing: 0 !important; }
+
+/* Marka Kuralı */
+.tarus-brand { text-transform: lowercase !important; font-variant: normal !important; }
+.uppercase, .tracking-widest { text-transform: none !important; }
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.rounded-tarus {
+    border-radius: var(--radius) !important;
+}
+
+.mb-tarus {
+    margin-bottom: var(--page-padding) !important;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    margin: 0;
+    overflow: hidden;
+    transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s ease;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+.glass {
+    backdrop-filter: blur(12px);
+}
+
+/* --- GLOBAL ANIMATIONS --- */
+@keyframes reveal-y {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes reveal-x {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes reveal-scale {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.animate-reveal-y { animation: reveal-y 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.animate-reveal-x { animation: reveal-x 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.animate-reveal-scale { animation: reveal-scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }

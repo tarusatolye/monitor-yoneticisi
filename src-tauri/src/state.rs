@@ -127,10 +127,20 @@ pub struct Settings {
     pub language: String,
     pub theme: String,
     pub start_at_login: bool,
+    /// Açılışta ve günde bir otomatik güncelleme denetimi (kullanıcı kapatabilir).
+    pub auto_update_check: bool,
+    /// Son otomatik denetimin zamanı (ms, Unix); 0 = hiç.
+    pub last_update_check: u64,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Self { language: "tr".into(), theme: "system".into(), start_at_login: false }
+        Self {
+            language: "tr".into(),
+            theme: "system".into(),
+            start_at_login: false,
+            auto_update_check: true,
+            last_update_check: 0,
+        }
     }
 }
 
@@ -198,7 +208,7 @@ pub fn config_path() -> PathBuf {
             }
         }
         if let Ok(appdata) = std::env::var("APPDATA") {
-            return PathBuf::from(appdata).join("ParlaklikYoneticisi").join("config.json");
+            return PathBuf::from(appdata).join("MonitorYoneticisi").join("config.json");
         }
     }
     #[cfg(target_os = "macos")]
@@ -207,17 +217,42 @@ pub fn config_path() -> PathBuf {
             return PathBuf::from(home)
                 .join("Library")
                 .join("Application Support")
-                .join("ParlaklikYoneticisi")
+                .join("MonitorYoneticisi")
                 .join("config.json");
         }
     }
     if let Ok(home) = std::env::var("HOME") {
-        return PathBuf::from(home).join(".config").join("parlaklik-yoneticisi").join("config.json");
+        return PathBuf::from(home).join(".config").join("monitor-yoneticisi").join("config.json");
     }
-    PathBuf::from("parlaklik-yoneticisi-config.json")
+    PathBuf::from("monitor-yoneticisi-config.json")
+}
+
+/// Eski ad (Parlaklık Yöneticisi) altında kalan ayar klasörünü yeni ada taşır (bir kez).
+fn migrate_old_config() {
+    let cur = config_path();
+    if cur.exists() {
+        return;
+    }
+    #[allow(unused_mut)]
+    let mut old: Option<PathBuf> = None;
+    #[cfg(target_os = "windows")]
+    if let Ok(appdata) = std::env::var("APPDATA") {
+        old = Some(PathBuf::from(appdata).join("ParlaklikYoneticisi").join("config.json"));
+    }
+    #[cfg(target_os = "macos")]
+    if let Ok(home) = std::env::var("HOME") {
+        old = Some(PathBuf::from(home).join("Library").join("Application Support").join("ParlaklikYoneticisi").join("config.json"));
+    }
+    if let Some(old) = old.filter(|o| o.exists()) {
+        if let Some(parent) = cur.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let _ = std::fs::copy(&old, &cur);
+    }
 }
 
 pub fn load_config() -> Config {
+    migrate_old_config();
     if let Ok(raw) = fs::read_to_string(config_path()) {
         if let Ok(mut cfg) = serde_json::from_str::<Config>(&raw) {
             if cfg.presets.is_empty() {

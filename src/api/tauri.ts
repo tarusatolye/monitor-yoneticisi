@@ -23,7 +23,7 @@ const MOCK_DISPLAYS: DisplayInfo[] = [
   }
 ];
 const MOCK_CONFIG: Config = {
-  settings: { language: "tr", theme: "system", startAtLogin: false },
+  settings: { language: "tr", theme: "system", startAtLogin: false, autoUpdateCheck: true, lastUpdateCheck: 0 },
   profiles: {},
   presets: ["movie", "daylight", "work", "night"].map((k, i) => ({
     id: k, key: k, name: "", target: "__ALL__",
@@ -38,7 +38,7 @@ let mockConfig: Config = JSON.parse(JSON.stringify(MOCK_CONFIG));
 export const getAppInfo = (): Promise<AppInfo> =>
   isTauriRuntime()
     ? invoke("get_app_info")
-    : Promise.resolve({ version: "0.1.0", platform: "browser", portable: false, configPath: "(önizleme)" });
+    : Promise.resolve({ version: __APP_VERSION__, platform: "browser", portable: false, configPath: "(önizleme)" });
 
 export const getConfig = (): Promise<Config> =>
   isTauriRuntime() ? invoke("get_config") : Promise.resolve(mockConfig);
@@ -80,6 +80,7 @@ export const saveDisplayProfile = (id: string, customName: string, inputAliases:
   isTauriRuntime() ? invoke("save_display_profile", { id, customName, inputAliases }) : Promise.resolve(mockDisplays);
 
 export const resizePopup = (height: number) => isTauriRuntime() ? invoke<void>("resize_popup", { height }) : Promise.resolve();
+export const openUrl = (url: string) => isTauriRuntime() ? invoke<void>("open_url", { url }) : Promise.resolve(void window.open(url, "_blank", "noopener"));
 export const openSettings = () => isTauriRuntime() ? invoke<void>("open_settings") : Promise.resolve();
 
 export async function onEvent(name: string, cb: () => void): Promise<UnlistenFn> {

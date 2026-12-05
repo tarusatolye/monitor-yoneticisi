@@ -1,0 +1,316 @@
+/* tarus-kabuk · tarus-tema-yamasi.css — tema/bileşen yamaları (kabuk 0.6.16)
+   ─────────────────────────────────────────────────────────────────────────
+   Açık tema gri metin telafisi, okyanus tonları, tema başına doğal
+   select/tarih seçici renkleri, combobox paneli, tablo başlığı ölçüsü,
+   girişlerin 8px köşesi, TarusDatePicker ve satır içi onay
+   (.tarus-inline-confirm) istisnaları, kenar çubuğu. Kaynak: Pusula 1.9.40'ta
+   index.css gövdesinden ayrılan styles/kabuk-yamasi.css (kurallar aynen).
+
+   SIRA: giriş CSS'inde kabuk dosyalarından SONRA, uygulamaya özgü stillerden
+   ÖNCE. @layer base / @layer components blokları katmanlarıyla korunmalı.
+   Kullanan: Pusula. Diğer uygulamalara 8 tema görsel kontrolüyle alınır.
+   Uygulamalara birebir kopyalanır; değişiklik önce burada yapılır. */
+
+/* Finansal ve sayısal rakamlar için standart Inter tabular hizalama */
+.font-mono, [class*="font-mono"] {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-feature-settings: "tnum" 1, "zero" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Açık temada yalnız hafif perde (bg-black/20) buzlu beyaza döner. /60 ve /80
+   buradan çıkarıldı (2026-10-03): zemini beyaza çevirirken tarus.css'teki
+   "solid zemin üstündeki yazı beyaz" kuralı içindeki yazıyı da beyaza
+   zorluyordu (beyaz üstüne beyaz). */
+.theme-modern .bg-black\/20 {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(16px);
+}
+
+.theme-sage .bg-black\/20 {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(16px);
+}
+
+/* Açık temalarda gri text'ler beyaz BG'de görünmez — WCAG AA.
+   `.text-white` burada YOK: tarus.css'teki açık tema bloğu karşılar. Buradaki kopya
+   tarus-toolbar.css'ten sonra yüklendiği için birincil düğmenin beyaz yazısını eziyor,
+   seçili mavi düğmelerde yazı siyah çıkıyordu (Pusula Rehber > Yeni Kişi, 2026-10-07). */
+.theme-modern .text-gray-100,
+.theme-modern .text-gray-200,
+.theme-sand .text-gray-100,
+.theme-sand .text-gray-200,
+.theme-sage .text-gray-100,
+.theme-sage .text-gray-200 { color: var(--text) !important; }
+.theme-modern .text-gray-300,
+.theme-modern .text-gray-400,
+.theme-modern .text-gray-500,
+.theme-sand .text-gray-300,
+.theme-sand .text-gray-400,
+.theme-sand .text-gray-500,
+.theme-sage .text-gray-300,
+.theme-sage .text-gray-400,
+.theme-sage .text-gray-500 { color: var(--muted2) !important; }
+.theme-modern .text-gray-600,
+.theme-modern .text-gray-700,
+.theme-sand .text-gray-600,
+.theme-sand .text-gray-700,
+.theme-sage .text-gray-600,
+.theme-sage .text-gray-700 { color: var(--muted2) !important; }
+
+/* Açık tema: solid zemin üstündeki yazının beyaz kalması kabuktan gelir
+   (styles/tarus.css sonu, "Açık tema: solid zemin üstündeki yazı beyaz"). */
+
+/* Sidebar'da aktif öğe, dar navigasyon alanında yüzeyden net ayrışmalıdır.
+   Genel aktif-butonu gölgesi burada fazla sönük kalıyordu. */
+:is(.theme-modern, .theme-sand, .theme-sage) .tarus-sidebar-item.is-active {
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.10), 0 8px 16px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Zemin/kenarlık telafi kuralları BURADA DEĞİL — tarus.md §17b.
+   Bileşenler artık `bg-ovl-*` / `border-bdr-*` / `divide-default` utility'lerini
+   kullanıyor (portal v2.66 ile aynı migrasyon). Telafi katmanı üç yerde kördü:
+   varyantlar (`hover:bg-white/5`), sayılmayan opaklık kademeleri ve `!important`
+   ile doğru yazılmış kodu ezmesi. Kademe değerleri tema bloklarındaki
+   --ovl-N / --bdr-N / --divider token'larinda yasiyor.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Ocean overrides — portal ile aynı slate-mavi tonlar */
+.theme-ocean .text-white,
+.theme-ocean .text-gray-100,
+.theme-ocean .text-gray-200 { color: #f1f5f9 !important; }
+.theme-ocean .text-gray-300,
+.theme-ocean .text-gray-400 { color: #cbd5e1 !important; }
+.theme-ocean .text-gray-500 { color: #94a3b8 !important; }
+.theme-ocean .text-gray-600,
+.theme-ocean .text-gray-700 { color: #94a3b8 !important; }
+
+/* Ocean: date picker'ı karanlık modda tut */
+.theme-ocean input[type="date"] { color-scheme: dark; }
+
+.tarus-container {
+  width: 100%;
+  max-width: var(--max-w-base);
+  margin: 0 auto;
+}
+
+/* Tema değişiminde smooth renk geçişi (Karanlık ↔ Modern ↔ Okyanus) */
+body {
+  transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s ease;
+}
+
+/* Uygulama görünümü ve telefon akışı (§12d) kabukta: styles/tarus-duzen.css.
+   Araç çubuğu araması telefonda gizlenmez, tam genişlik durur (§tarusToolbar,
+   karar 2026-10-03; kabuk tarus-toolbar.css). Eski gizleme kuralı aramayla aynı
+   kaptaki sekme ve süzgeçleri de gizliyordu (2026-10-05 kaldırıldı). */
+
+
+/* Modal açılış + kapanış keyframe'leri (modalFadeIn/Out, modalBoxIn/Out) kabuktan:
+   styles/tarus-bilesen.css (tarus-kabuk 0.2.0). */
+
+/* Tailwind v4 preflight artık <button>'a cursor: pointer eklemiyor.
+   v3 davranışını geri getir. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Native select — Windows/Chrome beyaz açılır listeyi engelle
+     (option'da CSS variable tarayıcıda sık kırılır → tema bazlı solid renk) */
+  select {
+    color-scheme: dark;
+    background-color: var(--input-bg, #111111);
+    color: var(--text-primary, #f3f4f6);
+  }
+  select option,
+  select optgroup {
+    background-color: #111111 !important;
+    color: #f3f4f6 !important;
+  }
+  .theme-ocean select,
+  html.theme-ocean select {
+    color-scheme: dark;
+    background-color: #132040;
+    color: #e8f0fe;
+  }
+  .theme-ocean select option,
+  .theme-ocean select optgroup,
+  html.theme-ocean select option,
+  html.theme-ocean select optgroup {
+    background-color: #0f1f3d !important;
+    color: #e8f0fe !important;
+  }
+  .theme-forest select,
+  html.theme-forest select {
+    color-scheme: dark;
+    background-color: #123528;
+    color: #ecfdf5;
+  }
+  .theme-forest select option,
+  .theme-forest select optgroup,
+  html.theme-forest select option,
+  html.theme-forest select optgroup {
+    background-color: #0a2418 !important;
+    color: #ecfdf5 !important;
+  }
+  .theme-sunset select,
+  html.theme-sunset select {
+    color-scheme: dark;
+    background-color: #3d1a0c;
+    color: #fff7ed;
+  }
+  .theme-sunset select option,
+  .theme-sunset select optgroup,
+  html.theme-sunset select option,
+  html.theme-sunset select optgroup {
+    background-color: #2a1008 !important;
+    color: #fff7ed !important;
+  }
+  .theme-violet select,
+  html.theme-violet select {
+    color-scheme: dark;
+    background-color: #2a1248;
+    color: #fdf4ff;
+  }
+  .theme-violet select option,
+  .theme-violet select optgroup,
+  html.theme-violet select option,
+  html.theme-violet select optgroup {
+    background-color: #1a0a2e !important;
+    color: #fdf4ff !important;
+  }
+  .theme-modern select, html.theme-modern select,
+  .theme-sage select, html.theme-sage select {
+    color-scheme: light;
+    background-color: #ffffff;
+    color: #0b1220;
+  }
+  .theme-modern select option, .theme-modern select optgroup,
+  html.theme-modern select option, html.theme-modern select optgroup,
+  .theme-sage select option, .theme-sage select optgroup,
+  html.theme-sage select option, html.theme-sage select optgroup {
+    background-color: #ffffff !important;
+    color: #0b1220 !important;
+  }
+  .theme-sand select,
+  html.theme-sand select {
+    color-scheme: light;
+    background-color: #fffaf3;
+    color: #292018;
+  }
+  .theme-sand select option,
+  .theme-sand select optgroup,
+  html.theme-sand select option,
+  html.theme-sand select optgroup {
+    background-color: #fffaf3 !important;
+    color: #292018 !important;
+  }
+}
+
+/* Portal combobox paneli (body'ye basılır) — ek güvenlik */
+body > [data-portal-combobox],
+body .portal-combobox-panel {
+  background-color: var(--popup-bg, #0f1f3d) !important;
+  color: var(--text-primary, #e8f0fe) !important;
+}
+
+/* ── Native date picker — tarayıcı takvim popup'ı için karanlık tema ──────── */
+input[type="date"] {
+  color-scheme: dark;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8) brightness(0.9);
+  cursor: pointer;
+  opacity: 0.6;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+.theme-modern input[type="date"],
+.theme-sand input[type="date"],
+.theme-sage input[type="date"] {
+  color-scheme: light;
+}
+.theme-modern input[type="date"]::-webkit-calendar-picker-indicator,
+.theme-sand input[type="date"]::-webkit-calendar-picker-indicator,
+.theme-sage input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
+  opacity: 0.7;
+}
+
+@layer components {
+  .tarus-sidebar { min-height: 0; border-radius: var(--r-2xl, 18px); }
+}
+
+/* Manuel veri girişi kart değil kontroldür: 14px değil 8px. */
+input.rounded-tarus,
+textarea.rounded-tarus,
+select.rounded-tarus,
+[role="combobox"].rounded-tarus,
+[role="combobox"] {
+  border-radius: var(--r-sm, 8px) !important;
+}
+
+/* Uygulama genelinde tablo başlıkları tek ölçüde kalır. */
+table > thead > tr {
+  height: 44px;
+  min-height: 44px;
+}
+
+/* Table layout, hücre padding'ini satır yüksekliğine ekleyebilir. Bu nedenle
+   standardı hücre üzerinde de zorlayarak bütün alt sayfalarda aynı görünümü koruruz. */
+table > thead > tr > th {
+  height: 44px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  vertical-align: middle;
+}
+
+/* Tablo başlığı ve veri satırları aynı yatay ritmi kullanır: 12px + 12px. */
+table > thead > tr > th,
+table > tbody > tr > td {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+/* Takvim, veri tablosu değildir: genel 44px satır ve 12px hücre padding
+   kurallarından ortak TarusDatePicker kökünde açıkça ayrılır. */
+.tarus-datepicker table > thead > tr {
+  height: auto;
+  min-height: 0;
+}
+.tarus-datepicker table > thead > tr > th,
+.tarus-datepicker table > tbody > tr > td {
+  height: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  vertical-align: middle;
+}
+
+/* Blok adı satırı, kompakt çarpı butonunu (28px) doğrudan referans alır
+   (`--tarus-inline-confirm-size` tarus-bilesen.css'te). */
+.tarus-inline-confirm > :is(input, .tarus-icon-button) {
+  height: var(--tarus-inline-confirm-size) !important;
+  min-height: var(--tarus-inline-confirm-size) !important;
+  flex-basis: var(--tarus-inline-confirm-size) !important;
+}
+.tarus-inline-confirm > .tarus-icon-button {
+  width: var(--tarus-inline-confirm-size) !important;
+}
+.tarus-inline-confirm > input {
+  width: 96px;
+  flex-basis: 96px !important;
+}
+
+/* Blok alanının genişliği kaynakta tanımlı eski w-24 (6rem) ölçüsüdür;
+   inline onay sözleşmesi yalnız yüksekliği belirler. */
+.tarus-inline-confirm > input.w-24 {
+  width: 6rem !important;
+  min-width: 6rem !important;
+  flex: 0 0 6rem !important;
+}

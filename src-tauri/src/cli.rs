@@ -24,7 +24,7 @@ pub fn run(args: &[String]) -> Option<i32> {
     match cmd.as_str() {
         "--help" | "-h" => {
             println!(
-                "Parlaklık Yöneticisi {}\n  --probe                        ekranları ve denetim modlarını listele (yalnız okur)\n  --self-test                    iç denetimleri çalıştır\n  --set-brightness N [--display AD]\n  --set-contrast N   [--display AD]\n  --set-temp K       [--display AD]   (2700-9300)\n  --set-input KOD    --display AD     (15=DP1 16=DP2 17=HDMI1 18=HDMI2 27=USB-C)\n  --apply-preset AD",
+                "Monitör Yöneticisi {}\n  --probe                        ekranları ve denetim modlarını listele (yalnız okur)\n  --self-test                    iç denetimleri çalıştır\n  --set-brightness N [--display AD]\n  --set-contrast N   [--display AD]\n  --set-temp K       [--display AD]   (2700-9300)\n  --set-input KOD    --display AD     (15=DP1 16=DP2 17=HDMI1 18=HDMI2 27=USB-C)\n  --apply-preset AD",
                 env!("CARGO_PKG_VERSION")
             );
             Some(0)
@@ -32,7 +32,7 @@ pub fn run(args: &[String]) -> Option<i32> {
         "--probe" => {
             let mut m = Manager::new(state::load_config());
             m.refresh_readonly();
-            println!("Parlaklık Yöneticisi {} | Detected Displays: {}", env!("CARGO_PKG_VERSION"), m.displays.len());
+            println!("Monitör Yöneticisi {} | Detected Displays: {}", env!("CARGO_PKG_VERSION"), m.displays.len());
             for d in &m.displays {
                 println!(
                     " - [{}] {} | Mode={} | Internal={} | Bright={}% (max {}) | Contrast={}% (HW={}) | Temp={}K | Input=0x{:02X}",
@@ -47,6 +47,10 @@ pub fn run(args: &[String]) -> Option<i32> {
                     d.temperature,
                     d.input_code
                 );
+                if let Some(v) = &d.supported_inputs {
+                    let list: Vec<String> = v.iter().map(|c| format!("{}=0x{:02X}", crate::display::input_name(*c), c)).collect();
+                    println!("   Supported inputs: {}", list.join(", "));
+                }
             }
             if m.displays.is_empty() {
                 println!("no displays");
@@ -62,7 +66,7 @@ pub fn run(args: &[String]) -> Option<i32> {
             let t1 = std::time::Instant::now();
             let targets: Vec<_> = m.displays.iter().map(|d| (d.mode, d.native.clone())).collect();
             for (mode, n) in targets {
-                let _ = crate::display::read_hw(mode, &n);
+                let _ = crate::display::read_hw(&String::new(), mode, &n);
             }
             println!("list_ms={} hw_read_ms={}", list_ms, t1.elapsed().as_millis());
             Some(0)
@@ -167,8 +171,12 @@ fn self_test() -> i32 {
     let json = serde_json::to_string(&cfg).unwrap_or_default();
     check("settings round-trip", serde_json::from_str::<Config>(&json).is_ok());
     check("partial JSON loads with defaults", serde_json::from_str::<Config>("{\"settings\":{\"language\":\"en\"}}").map(|c| c.presets.len() == 4).unwrap_or(false));
+    check("capabilities parser reads input list", crate::display::parse_input_codes("(prot(monitor)vcp(10 12 14(01 05) 60(0F 11 12) 62))") == vec![0x0F, 0x11, 0x12]);
+    check("capabilities parser: no input group", crate::display::parse_input_codes("(vcp(10 12 160(01)))").is_empty());
     check("default presets", cfg.presets.len() == 4);
     check("default language is tr", cfg.settings.language == "tr");
+    check("auto update check on by default", cfg.settings.auto_update_check && cfg.settings.last_update_check == 0);
+    check("old settings JSON keeps auto update on", serde_json::from_str::<Config>("{\"settings\":{\"theme\":\"dark\",\"startAtLogin\":true}}").map(|c| c.settings.auto_update_check && c.settings.start_at_login).unwrap_or(false));
 
     // Yazma işçisi: aynı anahtardaki işler birleştirilmeli, son değer kazanmalı
     let w = Worker::new();

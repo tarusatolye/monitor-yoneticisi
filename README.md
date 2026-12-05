@@ -1,62 +1,110 @@
-# Parlaklık Yöneticisi
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/afis-koyu.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/afis-acik.svg">
+  <img alt="tarus Monitör Yöneticisi — macOS ve Windows" src="docs/readme/afis-koyu.svg" width="100%">
+</picture>
 
-🇹🇷 **Türkçe** | [🇬🇧 English](README.en.md)
+<p align="center">
+  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/github/license/tarusatolye/monitor-yoneticisi?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=lisans"></a>
+  <img alt="Platform: macOS ve Windows" src="https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows-c8b89a?style=flat-square&labelColor=0c0b0a">
+  <a href="https://github.com/tarusatolye/monitor-yoneticisi/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/tarusatolye/monitor-yoneticisi?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=s%C3%BCr%C3%BCm"></a>
+</p>
 
-[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.1.0-2c7be5?style=flat-square)](https://github.com/tarusatolye/parlaklik-yoneticisi/releases/tag/0.1.0)
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%2010%2F11-0f172a?style=flat-square)](#)
-[![Lisans](https://img.shields.io/badge/lisans-MIT-16a34a?style=flat-square)](LICENSE)
+**Monitör Yöneticisi**, macOS ve Windows 10/11 için harici ve dahili ekranların parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı (HDMI / DisplayPort / USB-C) ayarlarını menü çubuğundan ya da sistem tepsisinden yöneten, tek kod tabanlı (Tauri 2 · Rust + React/TypeScript) hafif bir masaüstü uygulamasıdır.
 
-**Parlaklık Yöneticisi**, macOS ve Windows 10/11 için harici ve dahili ekranların **Parlaklık**, **Kontrast**, **Renk Sıcaklığı (Kelvin)** ve **Monitör Giriş Kaynağı (HDMI / DisplayPort / USB-C)** ayarlarını menü çubuğundan / sistem tepsisinden anında yöneten, **tek kod tabanlı** (Tauri 2 · Rust + React/TypeScript) hafif bir masaüstü uygulamasıdır. [Parla](https://github.com/tarusatolye/parla)'nın özelliklerini her iki platform için tek yerde toplar.
+<table>
+  <tr>
+    <td width="32%"><img src="docs/readme/ekran-ana.png" alt="Açılır pencere: ekranlar, parlaklık ve modlar"></td>
+    <td width="68%"><img src="docs/readme/ekran-ayarlar.png" alt="Ayarlar: genel, ekranlar, modlar ve zamanlamalar"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>01</b> · AÇILIR PENCERE</sub></td>
+    <td align="center"><sub><b>02</b> · AYARLAR</sub></td>
+  </tr>
+</table>
 
-## Öne Çıkan Özellikler
+### ◢ Ne yapar
 
-- **Donanımsal DDC/CI Kontrolü**: Harici monitörlerin gerçek donanım parlaklığını (VCP `0x10`), kontrastını (`0x12`) ve giriş kaynağını (`0x60`) doğrudan kontrol eder. Windows'ta `dxva2.dll`, Apple Silicon'da `IOAVService` kullanılır.
-- **Monitör Giriş Kaynağı Değiştirici**: `HDMI 1/2`, `DisplayPort 1/2`, `USB-C` arasında tek tıkla geçiş; her giriş için özel ad (`PS5`, `İş PC`) verme ve kullanılmayanları gizleme (Ayarlar → Ekranlar).
-- **Dahili Ekran Desteği & Yazılımsal Yedek**: Dizüstü panellerini Windows'ta WMI, macOS'ta DisplayServices ile; DDC/CI desteklemeyen ekranları gamma tablosuyla yazılımsal karartarak yönetir.
-- **Renk Sıcaklığı (2.700 K – 9.300 K)**: Ekran başına gamma tablosuyla sıcak kehribardan soğuk mavi tonlara anlık geçiş.
-- **Tüm Ekranlar Ana Kontrolü**: Tek kaydırıcıyla bağlı bütün ekranların parlaklığını birlikte ayarlayın.
-- **Modlar, Zamanlamalar, Uygulama Kuralları**: Film, Gün ışığı, Çalışma, Gece modları (düzenlenebilir, yenisi eklenebilir); saate göre otomatik değerler; öndeki uygulamaya göre profil.
-- **Sade Açılır Pencere**: Tepsi simgesine tıklayınca içeriğe göre boyutlanan küçük pencere: Tüm ekranlar + ekran satırları + mod düğmeleri. Dil ve «girişte başlat» yalnızca **Ayarlar**'dadır.
-- **Komut Satırı**: `--probe`, `--self-test`, `--set-brightness`, `--set-contrast`, `--set-temp`, `--apply-preset` (Parla ile aynı).
-- **Taşınabilir Mod (Windows)**: `parlaklik-yoneticisi.exe` yanında `portable.flag` varsa tüm ayarlar `data` klasöründe saklanır.
-- **Türkçe / English** arayüz ve 10 tema.
+- **Donanımsal DDC/CI kontrolü:** harici monitörlerin parlaklığını (VCP `0x10`), kontrastını (`0x12`) ve giriş kaynağını (`0x60`) doğrudan değiştirir. Windows'ta `dxva2.dll`, Apple Silicon'da `IOAVService` kullanılır.
+- **Giriş kaynağı değiştirici:** `HDMI 1/2`, `DisplayPort 1/2` ve `USB-C` arasında tek tıkla geçiş; girişlere özel ad verilir, kullanılmayanlar gizlenir (Ayarlar → Ekranlar).
+- **Dahili ekran ve yazılımsal yedek:** dizüstü panelleri Windows'ta WMI, macOS'ta DisplayServices ile yönetilir; DDC/CI desteklemeyen ekranlar gamma tablosuyla yazılımsal karartılır.
+- **Renk sıcaklığı (2.700 K – 9.300 K):** ekran başına gamma tablosuyla sıcak kehribardan soğuk mavi tonlara geçiş.
+- **Tüm ekranlar ana kontrolü:** tek kaydırıcıyla bağlı bütün ekranların parlaklığı birlikte ayarlanır.
+- **Modlar, zamanlamalar, uygulama kuralları:** Film, Gün Işığı, Çalışma ve Gece modları (düzenlenebilir, yenisi eklenebilir); saate göre otomatik değerler; öndeki uygulamaya göre profil.
+- **Sade açılır pencere:** tepsi simgesine tıklayınca içeriğe göre boyutlanan küçük pencere açılır. Dil ve «girişte başlat» yalnızca Ayarlar'dadır.
+- **Taşınabilir mod (Windows):** `monitor-yoneticisi.exe` yanında `portable.flag` varsa tüm ayarlar `data` klasöründe saklanır.
+- **Türkçe / English arayüz:** 10 tema.
 
-## Kurulum ve Derleme
+### ◢ Kurulum
 
-Gereksinimler: Node.js 20+, Rust (stable), macOS 11+ veya Windows 10/11.
+[**Son sürümü indir →**](https://github.com/tarusatolye/monitor-yoneticisi/releases/latest)
 
-```bash
-npm install
-npm run tauri build -- --bundles app      # macOS: .app
-npm run tauri build                       # Windows: MSI / NSIS
-```
+- **macOS:** indirdiğiniz paketi açıp uygulamayı *Uygulamalar* klasörüne sürükleyin. İmzasız bir sürümde Gatekeeper uyarı verirse uygulamaya sağ tıklayıp «Aç»ı seçin.
+- **Windows:** kurulum dosyasını çalıştırın. İmzasız bir sürümde SmartScreen uyarı verirse «Ek bilgi → Yine de çalıştır»ı seçin.
 
-Geliştirme: `npm run tauri dev`. Tür denetimi: `npm run typecheck`.
+Yeni sürümler `A.B.C` biçimindedir ve [Releases](https://github.com/tarusatolye/monitor-yoneticisi/releases) sayfasında yayımlanır; uygulamada Ayarlar → Güncellemeler bölümündeki «Güncellemeleri Denetle» ile yeni sürüm aranır.
 
-## Komut Satırı
+### ◢ Komut satırı
 
 ```bash
 # macOS
-"src-tauri/target/release/bundle/macos/Parlaklık Yöneticisi.app/Contents/MacOS/parlaklik-yoneticisi" --probe
-"src-tauri/target/release/bundle/macos/Parlaklık Yöneticisi.app/Contents/MacOS/parlaklik-yoneticisi" --self-test
+"Monitör Yöneticisi.app/Contents/MacOS/monitor-yoneticisi" --help
+"Monitör Yöneticisi.app/Contents/MacOS/monitor-yoneticisi" --probe
+"Monitör Yöneticisi.app/Contents/MacOS/monitor-yoneticisi" --self-test
 ```
 
 ```powershell
 # Windows
-.\parlaklik-yoneticisi.exe --probe
-.\parlaklik-yoneticisi.exe --set-brightness 60 --display "GS27F"
-.\parlaklik-yoneticisi.exe --apply-preset Gece
+.\monitor-yoneticisi.exe --help
+.\monitor-yoneticisi.exe --probe
+.\monitor-yoneticisi.exe --self-test
+.\monitor-yoneticisi.exe --set-brightness 60 --display "GS27F"
+.\monitor-yoneticisi.exe --apply-preset Gece
 ```
 
-`--probe` yalnızca okur; hiçbir değer yazmaz.
+| Seçenek | Açıklama |
+|---|---|
+| `--help` | Kullanımı yazar. |
+| `--probe` | Ekranları ve denetim modlarını listeler; yalnız okur, hiçbir değer yazmaz. |
+| `--self-test` | İç denetimleri çalıştırır. |
+| `--set-brightness N` · `--set-contrast N` | Parlaklığı ya da kontrastı ayarlar (`--display AD` ile tek ekran). |
+| `--set-temp K` | Renk sıcaklığını ayarlar (2700–9300). |
+| `--set-input KOD --display AD` | Giriş kaynağını değiştirir (15 = DP1, 16 = DP2, 17 = HDMI1, 18 = HDMI2, 27 = USB-C). |
+| `--apply-preset AD` | Kayıtlı bir modu uygular. |
 
-## Notlar
+<details>
+<summary><b>Kaynaktan derleme</b></summary>
 
-- macOS'ta DDC/CI şu an **Apple Silicon** içindir (Intel Mac'ler yazılımsal yedeğe düşer). Harici ekranlar kayıt defteri sırasıyla eşlenir.
-- Windows'ta DDC/CI'nın olmadığı ekranlar için yazılımsal karartma gamma ramp ile yapılır ve sürücü kısıtı nedeniyle en fazla ~%50'ye kadar karartabilir.
-- macOS'ta uygulama kuralları paket kimliğiyle (`org.videolan.vlc`), Windows'ta exe adıyla (`vlc.exe`) tanımlanır.
+Node.js 20 ya da üstü, Rust (stable) ve macOS 11+ ya da Windows 10/11 gerekir.
 
-## Kullanım Sözleşmesi ve Lisans
+```bash
+npm install
+npm run tauri dev                         # geliştirme
+npm run typecheck                         # tür denetimi
+npm run tauri build -- --bundles app      # macOS: .app
+npm run tauri build                       # Windows: MSI / NSIS
+```
 
-- Kullanım koşulları ve sorumluluk reddi: [KULLANIM-SOZLESMESI.md](KULLANIM-SOZLESMESI.md)
-- Açık kaynak lisansı: [LICENSE](LICENSE)
+</details>
+
+### ◢ Notlar ve sınırlar
+
+- macOS'ta DDC/CI şu an Apple Silicon içindir; Intel Mac'ler yazılımsal yedeğe düşer. Harici ekranlar kayıt defteri sırasıyla eşlenir.
+- Windows'ta DDC/CI'nın olmadığı ekranlar gamma ramp ile karartılır; sürücü kısıtı nedeniyle en fazla yaklaşık %50'ye kadar karartılabilir.
+- Uygulama kuralları macOS'ta paket kimliğiyle (`org.videolan.vlc`), Windows'ta exe adıyla (`vlc.exe`) tanımlanır.
+- Ayarlar yalnız bu bilgisayarda saklanır.
+
+### ◢ Lisans ve atıf
+
+[MIT](LICENSE) © 2026 Tarus. Kullanım koşulları ve sorumluluk reddi: [KULLANIM-SOZLESMESI.md](KULLANIM-SOZLESMESI.md).
+
+---
+
+<details>
+<summary><b>English</b></summary>
+
+**Monitör Yöneticisi** (Monitor Manager) is a lightweight, single-codebase (Tauri 2 · Rust + React/TypeScript) utility for macOS and Windows 10/11. From the menu bar or system tray it controls brightness, contrast, color temperature and input source (HDMI / DisplayPort / USB-C) of external and built-in displays via DDC/CI, with a software-dimming fallback, modes, schedules and per-app rules. Settings stay on your computer. Get it from [Releases](https://github.com/tarusatolye/monitor-yoneticisi/releases/latest). MIT licensed.
+
+</details>
+
+<p align="center"><sub><a href="https://tarus.tr">tarus.tr</a> · <a href="mailto:bilgi@tarus.tr">bilgi@tarus.tr</a> · PAFTA 06 · EKRAN · ÇARŞAMBA, SAMSUN</sub></p>

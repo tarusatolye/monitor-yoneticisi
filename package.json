@@ -1,8 +1,8 @@
 {
-  "name": "parlaklik-yoneticisi",
+  "name": "monitor-yoneticisi",
   "private": true,
   "version": "0.1.0",
-  "description": "Parlaklık Yöneticisi — macOS ve Windows için ekran parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı yöneticisi",
+  "description": "Monitör Yöneticisi — macOS ve Windows için ekran parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı yöneticisi",
   "author": "Tarus <yazilim@tarus.tr>",
   "license": "MIT",
   "type": "module",
@@ -11,10 +11,17 @@
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "surum-esitle": "node scripts/surum-esitle.cjs",
+    "surum-kontrol": "node scripts/surum-esitle.cjs --kontrol",
+    "version": "node scripts/surum-esitle.cjs && git add src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock",
+    "prebuild": "node scripts/surum-esitle.cjs --kontrol",
+    "test": "node --test test/surum-esitle.test.cjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.2.0",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

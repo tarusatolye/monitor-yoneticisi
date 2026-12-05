@@ -48,20 +48,20 @@ jobs:
       - name: Self-test (macOS)
         if: runner.os == 'macOS'
         run: |
-          APP="src-tauri/target/release/bundle/macos/Parlaklık Yöneticisi.app/Contents/MacOS/parlaklik-yoneticisi"
+          APP="src-tauri/target/release/bundle/macos/Monitör Yöneticisi.app/Contents/MacOS/monitor-yoneticisi"
           "$APP" --self-test
 
       - name: Self-test (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $exe = "src-tauri/target/release/parlaklik-yoneticisi.exe"
+          $exe = "src-tauri/target/release/monitor-yoneticisi.exe"
           & $exe --self-test | Out-String | Write-Host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: parlaklik-yoneticisi-${{ matrix.artifact }}
+          name: monitor-yoneticisi-${{ matrix.artifact }}
           path: |
             src-tauri/target/release/bundle/macos/*.app
             src-tauri/target/release/bundle/msi/*.msi

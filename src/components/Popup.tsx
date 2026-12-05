@@ -4,14 +4,18 @@ import {
   applyPreset, getDisplays, onEvent, openSettings, resetDisplay, resizePopup,
   setAllBrightness, setBrightness, setContrast, setInput, setTemperature
 } from "../api/tauri";
-import { presetLabel, t } from "../i18n";
+import { presetLabel, t, tv } from "../i18n";
 import type { Config, DisplayInfo } from "../types/app";
+
+const dolu = (v: number, min: number, max: number): React.CSSProperties =>
+  ({ "--kaydirici-dolu": `${((v - min) / (max - min)) * 100}%` }) as React.CSSProperties;
 
 interface Props {
   config: Config;
+  newVersion?: string | null;
 }
 
-export const Popup: React.FC<Props> = ({ config }) => {
+export const Popup: React.FC<Props> = ({ config, newVersion }) => {
   const lang = config.settings.language;
   const [displays, setDisplays] = useState<DisplayInfo[]>([]);
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -72,7 +76,7 @@ export const Popup: React.FC<Props> = ({ config }) => {
             <span className="pop-value">{avg}%</span>
           </div>
           <input
-            className="tarus-range" type="range" min={0} max={100} value={avg}
+            className="tarus-kaydirici" type="range" min={0} max={100} value={avg} style={dolu(avg, 0, 100)}
             onChange={(e) => onAll(Number(e.target.value))} {...dragProps}
           />
         </div>
@@ -88,14 +92,14 @@ export const Popup: React.FC<Props> = ({ config }) => {
             <div className="pop-row-head">
               <span className="pop-title">{d.name}</span>
               <span className="pop-meta">
-                <span className={`badge ${d.mode === "ddc" ? "badge-success" : "badge-muted"}`}>
+                <span className={`tarus-badge ${d.mode === "ddc" ? "is-success" : "is-neutral"}`}>
                   {t(lang, d.mode === "ddc" ? "modeDdc" : d.mode === "builtin" ? "modeBuiltin" : "modeSoftware")}
                 </span>
                 <span className="pop-value">{d.brightness}%</span>
               </span>
             </div>
             <input
-              className="tarus-range" type="range" min={0} max={100} value={d.brightness}
+              className="tarus-kaydirici" type="range" min={0} max={100} value={d.brightness} style={dolu(d.brightness, 0, 100)}
               onChange={(e) => {
                 const v = Number(e.target.value);
                 patch(d.id, { brightness: v });
@@ -119,7 +123,7 @@ export const Popup: React.FC<Props> = ({ config }) => {
                   <label className="pop-field">
                     <span>{t(lang, "contrast")} <b>{d.contrast}%</b></span>
                     <input
-                      className="tarus-range" type="range" min={0} max={100} value={d.contrast}
+                      className="tarus-kaydirici" type="range" min={0} max={100} value={d.contrast} style={dolu(d.contrast, 0, 100)}
                       onChange={(e) => { const v = Number(e.target.value); patch(d.id, { contrast: v }); void setContrast(d.id, v); }}
                       {...dragProps}
                     />
@@ -128,7 +132,7 @@ export const Popup: React.FC<Props> = ({ config }) => {
                 <label className="pop-field">
                   <span>{t(lang, "temperature")} <b>{d.temperature} K</b></span>
                   <input
-                    className="tarus-range temp-range" type="range" min={2700} max={9300} step={100} value={d.temperature}
+                    className="tarus-kaydirici temp-range" type="range" min={2700} max={9300} step={100} value={d.temperature} style={dolu(d.temperature, 2700, 9300)}
                     onChange={(e) => { const v = Number(e.target.value); patch(d.id, { temperature: v }); void setTemperature(d.id, v); }}
                     {...dragProps}
                   />
@@ -151,7 +155,7 @@ export const Popup: React.FC<Props> = ({ config }) => {
                 )}
                 {d.mode === "software" && !d.builtin && <div className="pop-note">{t(lang, "noDdc")}</div>}
                 <button
-                  type="button" className="btn btn-sm pop-reset"
+                  type="button" className="tarus-button tarus-button-secondary is-kucuk pop-reset"
                   onClick={() => void resetDisplay(d.id).then(setDisplays)}
                 >
                   <RotateCcw size={12} /> {t(lang, "reset")}
@@ -162,16 +166,22 @@ export const Popup: React.FC<Props> = ({ config }) => {
         );
       })}
 
+      {newVersion && (
+        <button type="button" className="pop-guncelleme" onClick={() => void openSettings()}>
+          {tv(lang, "updateBanner", newVersion)}
+        </button>
+      )}
+
       <div className="pop-modes">
         <div className="pop-modes-head">
           <span>{t(lang, "modes")}</span>
-          <button type="button" className="icon-btn" title={t(lang, "settings")} onClick={() => void openSettings()}>
+          <button type="button" className="tarus-icon-button" title={t(lang, "settings")} onClick={() => void openSettings()}>
             <Settings size={14} />
           </button>
         </div>
         <div className="pop-mode-grid">
           {config.presets.map((p) => (
-            <button key={p.id} type="button" className="btn" onClick={() => void applyPreset(p.id).then(setDisplays)}>
+            <button key={p.id} type="button" className="tarus-button tarus-button-secondary" onClick={() => void applyPreset(p.id).then(setDisplays)}>
               {presetLabel(lang, p)}
             </button>
           ))}

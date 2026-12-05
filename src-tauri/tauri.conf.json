@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Parlaklık Yöneticisi",
+  "productName": "Monitör Yöneticisi",
   "version": "0.1.0",
-  "identifier": "tr.tarus.parlaklik-yoneticisi",
+  "identifier": "tr.tarus.monitor-yoneticisi",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1422",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Parlaklık Yöneticisi",
+        "title": "Monitör Yöneticisi",
         "width": 340,
         "height": 300,
         "resizable": false,
@@ -27,7 +27,7 @@
       },
       {
         "label": "settings",
-        "title": "Parlaklık Yöneticisi — Ayarlar",
+        "title": "Monitör Yöneticisi — Ayarlar",
         "width": 780,
         "height": 600,
         "minWidth": 680,
@@ -42,8 +42,17 @@
       "csp": null
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY2OEFEMEI0NEU2OUVDODYKUldTRzdHbE90TkNLOW9zS2YvU0xIQndXSjB3U3VNVVVoMUNUREpPejZJQ2xVWEhQRVJlQ3NEbmsK",
+      "endpoints": [
+        "https://github.com/tarusatolye/monitor-yoneticisi/releases/latest/download/latest.json"
+      ]
+    }
+  },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": "all",
     "category": "Utility",
     "copyright": "© 2026 Tarus",

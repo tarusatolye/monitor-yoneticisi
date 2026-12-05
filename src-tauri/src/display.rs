@@ -12,6 +12,59 @@ pub const VCP_BRIGHTNESS: u8 = 0x10;
 pub const VCP_CONTRAST: u8 = 0x12;
 pub const VCP_INPUT: u8 = 0x60;
 
+/// VCP 0x60 değerleri için ad (MCCS). Bilinmeyen kod: "Giriş 0xNN".
+pub fn input_name(code: i32) -> String {
+    let n = match code {
+        0x01 => "VGA 1", 0x02 => "VGA 2", 0x03 => "DVI 1", 0x04 => "DVI 2",
+        0x05 => "Composite 1", 0x06 => "Composite 2", 0x07 => "S-Video 1", 0x08 => "S-Video 2",
+        0x09 => "Tuner 1", 0x0A => "Tuner 2", 0x0B => "Tuner 3",
+        0x0C => "Component 1", 0x0D => "Component 2", 0x0E => "Component 3",
+        0x0F => "DisplayPort 1", 0x10 => "DisplayPort 2", 0x11 => "HDMI 1", 0x12 => "HDMI 2",
+        0x13 => "HDMI 3", 0x14 => "HDMI 4", 0x1B => "USB-C",
+        _ => return format!("Giriş 0x{:02X}", code),
+    };
+    n.to_string()
+}
+
+/// Yetenek dizgesinden "60(0F 11 1B)" grubundaki giriş kodları.
+pub fn parse_input_codes(caps: &str) -> Vec<i32> {
+    let b = caps.as_bytes();
+    let mut i = 0;
+    while i + 3 <= b.len() {
+        let boundary = i == 0 || b[i - 1] == b' ' || b[i - 1] == b'(';
+        if boundary && caps[i..].starts_with("60(") {
+            if let Some(end) = caps[i + 3..].find(')') {
+                return caps[i + 3..i + 3 + end]
+                    .split_whitespace()
+                    .filter_map(|t| i32::from_str_radix(t, 16).ok())
+                    .collect();
+            }
+        }
+        i += 1;
+    }
+    vec![]
+}
+
+static INPUT_CACHE: std::sync::Mutex<Option<std::collections::HashMap<String, (Option<Vec<i32>>, u8)>>> = std::sync::Mutex::new(None);
+
+/// Monitörün gerçekten desteklediği giriş kodları; ekran başına bir kez okunur (başarısızlıkta en çok 3 deneme).
+fn supported_inputs(id: &str, n: &plat::Native) -> Option<Vec<i32>> {
+    {
+        let g = INPUT_CACHE.lock().unwrap();
+        if let Some((v, tries)) = g.as_ref().and_then(|m| m.get(id)) {
+            if v.is_some() || *tries >= 3 {
+                return v.clone();
+            }
+        }
+    }
+    let v = plat::ddc_capabilities(n).map(|c| parse_input_codes(&c)).filter(|v| !v.is_empty());
+    let mut g = INPUT_CACHE.lock().unwrap();
+    let m = g.get_or_insert_with(Default::default);
+    let tries = m.get(id).map(|e| e.1).unwrap_or(0) + 1;
+    m.insert(id.to_string(), (v.clone(), tries));
+    v
+}
+
 pub const KNOWN_INPUTS: &[(i32, &str)] = &[
     (0x0F, "DisplayPort 1"),
     (0x10, "DisplayPort 2"),
@@ -61,6 +114,7 @@ pub struct Display {
     pub contrast: i32,
     pub temperature: i32,
     pub input_code: i32,
+    pub supported_inputs: Option<Vec<i32>>,
     pub has_contrast: bool,
     pub bright_max: i32,
     pub contrast_max: i32,
@@ -142,11 +196,12 @@ pub struct HwReading {
     pub brightness: Option<(i32, i32)>,
     pub contrast: Option<(i32, i32)>,
     pub input: Option<i32>,
+    pub inputs: Option<Vec<i32>>,
     pub ddc_failed: bool,
 }
 
 /// Yavaş DDC/CI okumaları; yönetici kilidi tutulmadan çağrılmalıdır.
-pub fn read_hw(mode: Mode, n: &plat::Native) -> HwReading {
+pub fn read_hw(id: &str, mode: Mode, n: &plat::Native) -> HwReading {
     let mut r = HwReading::default();
     match mode {
         Mode::Builtin => r.builtin = plat::builtin_get(n),
@@ -157,6 +212,7 @@ pub fn read_hw(mode: Mode, n: &plat::Native) -> HwReading {
             } else {
                 r.contrast = plat::ddc_get(n, VCP_CONTRAST);
                 r.input = plat::ddc_get(n, VCP_INPUT).map(|(c, _)| c & 0xFF);
+                r.inputs = supported_inputs(id, n);
             }
         }
         Mode::Software => {}
@@ -183,6 +239,9 @@ fn apply_reading(d: &mut Display, r: HwReading) {
     if let Some(i) = r.input {
         d.input_code = i;
     }
+    if r.inputs.is_some() {
+        d.supported_inputs = r.inputs;
+    }
 }
 
 static REFRESHING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -205,7 +264,7 @@ pub fn refresh_async(mgr: Arc<Mutex<Manager>>, notify: Arc<dyn Fn() + Send + Syn
             .filter(|d| d.mode != Mode::Software)
             .map(|d| (d.id.clone(), d.mode, d.native.clone()))
             .collect();
-        let readings: Vec<(String, HwReading)> = targets.into_iter().map(|(id, m, n)| (id, read_hw(m, &n))).collect();
+        let readings: Vec<(String, HwReading)> = targets.into_iter().map(|(id, m, n)| (id.clone(), read_hw(&id, m, &n))).collect();
         {
             let mut m = mgr.lock().unwrap();
             for (id, r) in readings {
@@ -289,13 +348,14 @@ impl Manager {
                 contrast: prof.contrast,
                 temperature: prof.temperature,
                 input_code: 0,
+                supported_inputs: None,
                 has_contrast: false,
                 bright_max: 100,
                 contrast_max: 100,
                 native: r.native,
             };
             if read_hardware {
-                let r = read_hw(d.mode, &d.native);
+                let r = read_hw(&d.id, d.mode, &d.native);
                 apply_reading(&mut d, r);
             } else if d.mode == Mode::Ddc {
                 // Donanım okunmadı: önceki okumadan sınırları/özellikleri koru
@@ -306,6 +366,7 @@ impl Manager {
                     d.brightness = o.brightness;
                     d.contrast = o.contrast;
                     d.input_code = o.input_code;
+                    d.supported_inputs = o.supported_inputs.clone();
                 }
             }
             if d.input_code == 0 {
@@ -334,13 +395,22 @@ impl Manager {
                 let prof = self.config.profiles.get(&d.id);
                 let mut inputs = vec![];
                 if d.mode == Mode::Ddc {
-                    for (code, default_name) in KNOWN_INPUTS {
+                    // Monitörün bildirdiği girişler; yetenek dizgesi okunamadıysa bilinen liste.
+                    let mut codes: Vec<i32> = match &d.supported_inputs {
+                        Some(v) if !v.is_empty() => v.clone(),
+                        _ => KNOWN_INPUTS.iter().map(|(c, _)| *c).collect(),
+                    };
+                    if d.input_code != 0 && !codes.contains(&d.input_code) {
+                        codes.push(d.input_code);
+                    }
+                    for code in &codes {
+                        let default_name = input_name(*code);
                         let alias = prof.and_then(|p| p.input_aliases.iter().find(|a| a.code == *code));
                         let enabled = alias.map(|a| a.enabled).unwrap_or(true);
                         let name = alias
                             .map(|a| a.name.trim().to_string())
                             .filter(|n| !n.is_empty())
-                            .unwrap_or_else(|| default_name.to_string());
+                            .unwrap_or(default_name);
                         // Etkin giriş her zaman görünür kalsın
                         if enabled || d.input_code == *code {
                             inputs.push(InputOption { code: *code, name, enabled });

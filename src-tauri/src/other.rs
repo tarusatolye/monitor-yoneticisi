@@ -12,6 +12,7 @@ pub struct RawDisplay {
 pub fn enumerate() -> Vec<RawDisplay> { vec![] }
 pub fn signature() -> String { String::new() }
 pub fn ddc_get(_: &Native, _: u8) -> Option<(i32, i32)> { None }
+pub fn ddc_capabilities(_: &Native) -> Option<String> { None }
 pub fn ddc_set(_: &Native, _: u8, _: i32) -> bool { false }
 pub fn builtin_get(_: &Native) -> Option<i32> { None }
 pub fn builtin_set(_: &Native, _: i32) -> bool { false }

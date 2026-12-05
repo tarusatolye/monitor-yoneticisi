@@ -1,13 +1,13 @@
 [package]
-name = "parlaklik-yoneticisi"
+name = "monitor-yoneticisi"
 version = "0.1.0"
-description = "Parlaklık Yöneticisi - macOS ve Windows için ekran parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı yöneticisi"
+description = "Monitör Yöneticisi - macOS ve Windows için ekran parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı yöneticisi"
 authors = ["Tarus <yazilim@tarus.tr>"]
 license = "MIT"
 edition = "2021"
 
 [lib]
-name = "parlaklik_yoneticisi_lib"
+name = "monitor_yoneticisi_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
@@ -21,6 +21,8 @@ tauri = { version = "2", features = ["tray-icon", "image-ico", "image-png", "mac
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 core-foundation-sys = "0.8"

@@ -185,6 +185,22 @@ fn open_settings(app: AppHandle) {
     show_settings(&app);
 }
 
+/// Hakkında bağlantıları için varsayılan tarayıcıyı açar; yalnız https://github.com/tarusatolye ve tarus.tr.
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    let ok = url.starts_with("https://github.com/tarusatolye/") || url == "https://tarus.tr" || url.starts_with("https://tarus.tr/");
+    if !ok {
+        return Err("url-not-allowed".into());
+    }
+    #[cfg(target_os = "macos")]
+    let r = std::process::Command::new("open").arg(&url).spawn();
+    #[cfg(target_os = "windows")]
+    let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn();
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    let r = std::process::Command::new("xdg-open").arg(&url).spawn();
+    r.map(|_| ()).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn quit_app(app: AppHandle) {
     app.exit(0);
@@ -314,6 +330,8 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_popup(app);
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(AppState { mgr: mgr.clone(), tray_rect: Mutex::new(None), last_hidden: Mutex::new(None) })
         .setup(move |app| {
             #[cfg(target_os = "macos")]
@@ -324,7 +342,7 @@ pub fn run() {
             let mut tray = TrayIconBuilder::with_id("main")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
-                .tooltip("Parlaklık Yöneticisi");
+                .tooltip("Monitör Yöneticisi");
             if let Ok(img) = tauri::image::Image::from_bytes(tray_icon_bytes()) {
                 #[cfg(target_os = "macos")]
                 {
@@ -403,10 +421,11 @@ pub fn run() {
             save_display_profile,
             resize_popup,
             open_settings,
+            open_url,
             quit_app
         ])
         .build(tauri::generate_context!())
-        .expect("error while building parlaklik-yoneticisi");
+        .expect("error while building monitor-yoneticisi");
 
     app.run(|handle, event| {
         if let tauri::RunEvent::Exit = event {

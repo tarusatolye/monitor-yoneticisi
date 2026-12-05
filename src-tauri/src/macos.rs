@@ -103,6 +103,47 @@ impl Ddc {
         false
     }
 
+    /// DDC/CI yetenek dizgesi (komut 0xF3), parça parça okunur. Salt okunur.
+    fn capabilities(&self) -> Option<String> {
+        let _g = self.lock.lock().unwrap();
+        let mut out: Vec<u8> = vec![];
+        let mut offset: u16 = 0;
+        for _ in 0..96 {
+            let mut request = vec![0x83u8, 0xF3, (offset >> 8) as u8, (offset & 0xFF) as u8];
+            request.push(checksum(&request));
+            let mut chunk: Option<Vec<u8>> = None;
+            for _ in 0..3 {
+                let mut reply = [0u8; 40];
+                let w = unsafe {
+                    IOAVServiceWriteI2C(self.service as CFTypeRef, 0x37, 0x51, request.as_ptr() as *const c_void, request.len() as u32)
+                };
+                usleep(50_000);
+                let r = unsafe {
+                    IOAVServiceReadI2C(self.service as CFTypeRef, 0x37, 0x51, reply.as_mut_ptr() as *mut c_void, reply.len() as u32)
+                };
+                let len = (reply[1] & 0x7F) as usize;
+                if w == K_IO_RETURN_SUCCESS
+                    && r == K_IO_RETURN_SUCCESS
+                    && reply[2] == 0xE3
+                    && len >= 3
+                    && len <= 35
+                    && ((reply[3] as u16) << 8 | reply[4] as u16) == offset
+                {
+                    chunk = Some(reply[5..5 + (len - 3)].to_vec());
+                    break;
+                }
+                usleep(30_000);
+            }
+            let chunk = chunk?;
+            if chunk.is_empty() {
+                break;
+            }
+            offset += chunk.len() as u16;
+            out.extend_from_slice(&chunk);
+        }
+        if out.is_empty() { None } else { Some(String::from_utf8_lossy(&out).to_string()) }
+    }
+
     fn get(&self, vcp: u8) -> Option<(i32, i32)> {
         let _g = self.lock.lock().unwrap();
         let mut request = vec![0x82u8, 0x01, vcp];
@@ -303,6 +344,9 @@ pub fn signature() -> String {
 pub fn ddc_get(n: &Native, vcp: u8) -> Option<(i32, i32)> {
     n.ddc.as_ref()?.get(vcp)
 }
+pub fn ddc_capabilities(n: &Native) -> Option<String> {
+    n.ddc.as_ref()?.capabilities()
+}
 pub fn ddc_set(n: &Native, vcp: u8, value: i32) -> bool {
     n.ddc.as_ref().map(|d| d.set(vcp, value)).unwrap_or(false)
 }
@@ -355,12 +399,12 @@ pub fn local_time() -> (String, String) {
 pub fn set_login_item(enabled: bool) {
     let Some(home) = std::env::var_os("HOME") else { return };
     let dir = std::path::Path::new(&home).join("Library/LaunchAgents");
-    let plist = dir.join("tr.tarus.parlaklik-yoneticisi.plist");
+    let plist = dir.join("tr.tarus.monitor-yoneticisi.plist");
     if enabled {
         if let Ok(exe) = std::env::current_exe() {
             let _ = std::fs::create_dir_all(&dir);
             let body = format!(
-                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>Label</key><string>tr.tarus.parlaklik-yoneticisi</string>\n<key>ProgramArguments</key><array><string>{}</string></array>\n<key>RunAtLoad</key><true/>\n</dict></plist>\n",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>Label</key><string>tr.tarus.monitor-yoneticisi</string>\n<key>ProgramArguments</key><array><string>{}</string></array>\n<key>RunAtLoad</key><true/>\n</dict></plist>\n",
                 exe.to_string_lossy()
             );
             let _ = std::fs::write(&plist, body);

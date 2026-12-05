@@ -1,521 +1,972 @@
+/* ════════════════════════════════════════════════════════════════════
+   tarus.css — tarus ekosistemi tema değişkenleri (ozluk/tarus-kabuk 0.12.1)
+
+   Kaynak: Pusula Frontend/index.css (ekosistem standardı, 2026-09-28).
+   Düz CSS'tir; Tailwind gerektirmez (Belge gibi statik kabuklar da kullanır).
+   Temalar: Karanlık (varsayılan, :root) · Modern · Adaçayı · Okyanus ·
+   Orman · Günbatımı · Menekşe · Kum. Tema sınıfı <html>'e ya da uygulama
+   köküne verilir: class="theme-ocean".
+
+   KURAL: Değer değişikliği önce burada yapılır, sonra uygulamalara
+   dağıtılır (bkz. README). Uygulamaya özgü değerler (ör. --brand)
+   uygulama CSS'inde bu dosyadan SONRA ezilir.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ────────────────────────────────────────────────────────────
+   Tarus design tokens
+   Temalar: Karanlık · Modern · Okyanus · Orman · Günbatımı · Menekşe · Kum
+   ──────────────────────────────────────────────────────────── */
+/* Karanlık varsayılan tokenlar hem :root'ta hem .theme-karanlik sınıfında tanımlı:
+   böylece bir eleman (örn. Ayarlar'daki tema önizleme kutusu) `theme-karanlik`
+   sınıfıyla bu değerleri okuyabilir — sadece :root'ta olsaydı aktif temayı
+   miras alır ve yanlış renk gösterirdi. */
 :root,
-[data-theme="dark"] {
-  --bg-window: #16181d;
-  --bg-sidebar: #1a1d24;
-  --bg-card: #1e222a;
-  --bg-card-hover: #252a34;
-  --bg-input: #121418;
-  --border-subtle: #2a2f3a;
-  --border-strong: #373e4c;
-  --text-strong: #f8fafc;
-  --text-primary: #e2e8f0;
-  --text-muted: #8b95a5;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.16);
-  --link-blue: #60a5fa;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --slider-track: #2e3440;
+.theme-karanlik {
+  /* Native select / date popup — koyu varsayılan */
+  color-scheme: dark;
+
+  /* Karanlık — tarus-portal :root */
+  --bg:        #050505;
+  --surface:   #080808;
+  --card:      #111111;
+  --card-2:    rgba(255,255,255,0.02);
+  --border:    rgba(255,255,255,0.07);
+  --border-2:  rgba(255,255,255,0.05);
+  --text:      #f3f4f6;
+  --muted2:    #b8bcc4;
+  --muted:     #8a8aaa;
+  --accent:    #2563eb;
+  --action-primary: var(--accent);
+  --accent-lt: #60a5fa;
+  --success:   #10b981;
+  --warning:   #f59e0b;
+  --danger:    #ef4444;
+
+  /* Marka renkleri — Pusula bordosu */
+  --brand:     #6b0f2b;
+  --brand-lt:  #d96b82;
+  --brand-glow: 0 4px 12px rgba(107,15,43,0.35);
+
+  /* Alias tokens — bileşenler bu isimleri kullanır */
+  --bg-color:      var(--bg);
+  --card-bg:       var(--card);
+  --sidebar-color: #080808;
+  --modal-bg:      #111111;
+  --popup-bg:      #111111;
+  --input-bg:      rgba(255,255,255,0.05);
+  --text-primary:  var(--text);
+  --text-secondary:var(--muted2);
+  --border-color:  var(--border);
+  --radius:        var(--r-xl);
+  --page-padding:  16px;
+
+  /* Katman skalası (tarus.md §17) — ekosistem standardı, portal ile birebir */
+  --glass-bg: var(--card); /* Okyanus/Karanlık 0.35.2: %3 beyaz örtü kalktı, kart = panel (kullanıcı 2026-11-11) */
+  --ovl-1:   rgba(255,255,255,0.02);
+  --ovl-2:   rgba(255,255,255,0.035);
+  --ovl-3:   rgba(255,255,255,0.05);
+  --ovl-4:   rgba(255,255,255,0.10);
+  --ovl-5:   rgba(255,255,255,0.20);
+  --bdr-1:   rgba(255,255,255,0.05);
+  --bdr-2:   rgba(255,255,255,0.10);
+  --bdr-3:   rgba(255,255,255,0.20);
+  --divider: rgba(255,255,255,0.05);
+
+  /* Yükselti (elevation) */
+  --elev-1: 0 1px 2px rgba(0,0,0,.20), 0 4px 12px rgba(0,0,0,.30), 0 0 8px rgba(0,0,0,.18);
+  --elev-2: 0 2px 4px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.40), 0 0 12px rgba(0,0,0,.22);
+  --ring:   inset 0 1px 0 rgba(255,255,255,.05);
+  --r-xs:          4px;
+  --r-3xl:        24px;
+  --r-modal:      32px;
+
+  /* Layout */
+  --max-w-base:   1600px;
+  --max-w-narrow:  720px;
+  --max-w-prose:   960px;
+
+  /* Spacing scale */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+
+  /* Radius */
+  --r-sm:    8px;
+  --r-md:   10px;
+  --r-lg:   12px;
+  --r-xl:   14px;
+  --r-2xl:  18px;
+  --r-pill: 100px;
+  /* Marka plakası köşesi (2026-10-06, marka işaretleri onayı K1): kutunun
+     %18,75'i — 28 px → 5,25, 36 px → 6,75, 40 px → 7,5, 64 px → 12 px.
+     Kaynak: ozluk/tarus-kabuk/marka/marka.json (olcu.koseOrani). */
+  --r-marka: 18.75%;
+}
+.theme-modern {
+  color-scheme: light;
+  /* tarus.md §9 kanonik değerleri (portal v2.64 ile senkron) */
+  --bg:             #f1f5f9;
+  /* v3.14 (hesap ile senkron) — surface artik card ile ayni degil (kontrast sifirdi) */
+  --surface:        #e2e8f0;
+  --card:           #ffffff;
+  --card-2:         rgba(15,23,42,0.03);
+  --border:         rgba(15,23,42,0.10);
+  --border-2:       rgba(15,23,42,0.06);
+  --text:           #0f172a;
+  /* portal v2.64: beyaz zeminde AA'ya çekildi; 0.19.1: --bg (#f1f5f9) üstünde 5,21:1, --surface (#e2e8f0) üstünde 4,63:1, kartta 5,71:1 (≥ 4,5:1 WCAG AA) */
+  --muted2:         #475569;
+  --muted:          #56687e;
+  --accent:         #2563eb;
+  /* Yazı rengi olarak kullanılıyor: #60a5fa beyaz zeminde 2,54:1'di (denetim PSL-04), AA için koyu ton. */
+  --accent-lt:      #1d4ed8;
+  --success:        #047857;
+  --warning:        #f59e0b;
+  --danger:         #ef4444;
+  --bg-color:       var(--bg);
+  --card-bg:        var(--card);
+  --sidebar-color:  #e2e8f0;
+  --modal-bg:       #ffffff;
+  --popup-bg:       #ffffff;
+  --input-bg:       rgba(15,23,42,0.04);
+  --text-primary:   var(--text);
+  --text-secondary: var(--muted2);
+  --border-color:   var(--border);
+  /* Açık temada katman tinti KOYU olmalı — beyaz kart üstünde beyaz görünmez */
+  --ovl-1:          rgba(15,23,42,0.02);
+  --ovl-2:          rgba(15,23,42,0.03);
+  --ovl-3:          rgba(15,23,42,0.045);
+  --ovl-4:          rgba(15,23,42,0.075);
+  --ovl-5:          rgba(15,23,42,0.13);
+  --bdr-1:          rgba(15,23,42,0.06);
+  --bdr-2:          rgba(15,23,42,0.10);
+  --bdr-3:          rgba(15,23,42,0.16);
+  --divider:        rgba(15,23,42,0.08);
+  --glass-bg:       var(--card);
+  --elev-1:         0 1px 2px rgba(15,23,42,.04), 0 4px 12px rgba(15,23,42,.08), 0 0 8px rgba(15,23,42,.04);
+  --elev-2:         0 2px 4px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.12), 0 0 12px rgba(15,23,42,.06);
+  --ring:           inset 0 1px 0 rgba(255,255,255,.85);
+}
+.theme-sage {
+  color-scheme: light;
+  --bg:             #f3f7f4;
+  --surface:        #e5eee8;
+  --card:           #fbfdfb;
+  --card-2:         rgba(28,78,51,0.025);
+  --border:         rgba(27,67,45,0.10);
+  --border-2:       rgba(27,67,45,0.06);
+  --text:           #17231b;
+  --muted2:         #4d6355;
+  /* 0.12.1: #687d6e kartta 4,33:1, zeminde 4,09:1'di; aynı ton, OKLCH açıklığı düşük (≥ 4,65:1). */
+  --muted:          #5f7465;
+  --accent:         #287b52;
+  --accent-lt:      #246e4a;
+  --success:        #15803d;
+  --warning:        #b7791f;
+  --danger:         #c2413c;
+  --bg-color:       var(--bg);
+  --card-bg:        var(--card);
+  --sidebar-color:  #e5eee8;
+  --modal-bg:       #ffffff;
+  --popup-bg:       #ffffff;
+  --input-bg:       rgba(28,78,51,0.035);
+  --text-primary:   var(--text);
+  --text-secondary: var(--muted2);
+  --border-color:   var(--border);
+  --ovl-1:          rgba(28,78,51,0.025);
+  --ovl-2:          rgba(28,78,51,0.04);
+  --ovl-3:          rgba(28,78,51,0.06);
+  --ovl-4:          rgba(28,78,51,0.10);
+  --ovl-5:          rgba(28,78,51,0.17);
+  --bdr-1:          rgba(27,67,45,0.07);
+  --bdr-2:          rgba(27,67,45,0.12);
+  --bdr-3:          rgba(27,67,45,0.20);
+  --divider:        rgba(27,67,45,0.09);
+  --glass-bg:       var(--card);
+  --elev-1:         0 1px 2px rgba(23,35,27,.04), 0 4px 12px rgba(23,35,27,.08), 0 0 8px rgba(23,35,27,.04);
+  --elev-2:         0 2px 6px rgba(23,35,27,.08), 0 18px 44px rgba(23,35,27,.12);
+  --ring:           inset 0 1px 0 rgba(255,255,255,.85);
+}
+.theme-ocean {
+  color-scheme: dark;
+  --bg:             #0f172a;
+  --surface:        #080C16;
+  --card:           #1e293b;
+  --card-2:         rgba(255,255,255,0.03);
+  --border:         rgba(148,163,184,0.18);
+  --border-2:       rgba(148,163,184,0.10);
+  --text:           #f1f5f9;
+  --muted2:         #c5d2e0;
+  --muted:          #94a3b8;
+  --accent:         #3b82f6;
+  /* Birincil düğme zemini (0.12.1): beyaz yazı --accent üstünde 3,68:1'di. Aynı ton,
+     OKLCH açıklığı ≥ 4,6:1'e kadar düşük. Okyanus/Orman/Günbatımı/Menekşe'de ayrı. */
+  --action-primary: #2970e3;
+  --accent-lt:      #60a5fa;
+  --success:        #10b981;
+  --warning:        #f59e0b;
+  --danger:         #ef4444;
+  --bg-color:       var(--bg);
+  --card-bg:        var(--card);
+  --sidebar-color:  #080C16;
+  --modal-bg:       #1e293b;
+  --popup-bg:       #1e293b;
+  --input-bg:       rgba(59,130,246,0.06);
+  --text-primary:   var(--text);
+  --text-secondary: var(--muted2);
+  --border-color:   var(--border);
+  --ovl-1:          rgba(59,130,246,0.05);
+  --ovl-2:          rgba(59,130,246,0.07);
+  --ovl-3:          rgba(59,130,246,0.09);
+  --ovl-4:          rgba(59,130,246,0.14);
+  --ovl-5:          rgba(59,130,246,0.24);
+  --bdr-1:          rgba(148,163,184,0.14);
+  --bdr-2:          rgba(148,163,184,0.22);
+  --bdr-3:          rgba(148,163,184,0.34);
+  --divider:        rgba(148,163,184,0.18);
+  --glass-bg:       var(--card);
+  --elev-1:         0 1px 2px rgba(0,0,0,.20), 0 4px 12px rgba(0,0,0,.30), 0 0 8px rgba(0,0,0,.18);
+  --elev-2:         0 2px 6px rgba(0,0,0,.50), 0 18px 44px rgba(0,0,0,.45);
+  --ring:           inset 0 1px 0 rgba(255,255,255,.05);
+}
+.theme-forest {
+  color-scheme: dark;
+  --bg:             #0b1310;
+  --surface:        #0f1a16;
+  --card:           #16241e;
+  --card-2:         rgba(180,200,190,0.04);
+  --border:         rgba(180,200,190,0.16);
+  --border-2:       rgba(180,200,190,0.09);
+  --text:           #e9efec;
+  --muted2:         #b0c2b8;
+  --muted:          #859a8f;
+  --accent:         #059669;
+  --action-primary: #00865a; /* beyaz yazı 3,77 → 4,61:1 (bkz. .theme-ocean) */
+  --accent-lt:      #34d399;
+  --success:        #34d399;
+  --warning:        #facc15;
+  --danger:         #f87171;
+  --bg-color:       var(--bg);
+  --card-bg:        var(--card);
+  --sidebar-color:  #0f1a16;
+  --modal-bg:       #16241e;
+  --popup-bg:       #16241e;
+  --input-bg:       rgba(180,200,190,0.06);
+  --text-primary:   var(--text);
+  --text-secondary: var(--muted2);
+  --border-color:   var(--border);
+  --ovl-1:          rgba(180,200,190,0.03);
+  --ovl-2:          rgba(180,200,190,0.05);
+  --ovl-3:          rgba(180,200,190,0.07);
+  --ovl-4:          rgba(180,200,190,0.12);
+  --ovl-5:          rgba(180,200,190,0.22);
+  --bdr-1:          rgba(180,200,190,0.09);
+  --bdr-2:          rgba(180,200,190,0.16);
+  --bdr-3:          rgba(180,200,190,0.28);
+  --divider:        rgba(180,200,190,0.11);
+  --glass-bg:       rgba(22,36,30,0.85);
+  --elev-1:         0 1px 2px rgba(0,0,0,.20), 0 4px 12px rgba(0,0,0,.30), 0 0 8px rgba(0,0,0,.18);
+  --elev-2:         0 2px 6px rgba(0,0,0,.52), 0 18px 44px rgba(0,0,0,.46);
+  --ring:           inset 0 1px 0 rgba(255,255,255,.05);
+}
+.theme-sunset {
+  color-scheme: dark;
+  --bg:             #16100d;
+  --surface:        #1e1613;
+  --card:           #261d18;
+  --card-2:         rgba(214,198,188,0.04);
+  --border:         rgba(214,198,188,0.16);
+  --border-2:       rgba(214,198,188,0.09);
+  --text:           #f3ebe5;
+  --muted2:         #c6b4a9;
+  --muted:          #a59388;
+  --accent:         #ea580c;
+  --action-primary: #d34200; /* beyaz yazı 3,56 → 4,62:1 (bkz. .theme-ocean) */
+  --accent-lt:      #fb923c;
+  --success:        #34d399;
+  --warning:        #fbbf24;
+  --danger:         #f43f5e;
+  --bg-color:       var(--bg);
+  --card-bg:        var(--card);
+  --sidebar-color:  #1e1613;
+  --modal-bg:       #261d18;
+  --popup-bg:       #261d18;
+  --input-bg:       rgba(214,198,188,0.06);
+  --text-primary:   var(--text);
+  --text-secondary: var(--muted2);
+  --border-color:   var(--border);
+  --ovl-1:          rgba(214,198,188,0.03);
+  --ovl-2:          rgba(214,198,188,0.05);
+  --ovl-3:          rgba(214,198,188,0.07);
+  --ovl-4:          rgba(214,198,188,0.12);
+  --ovl-5:          rgba(214,198,188,0.22);
+  --bdr-1:          rgba(214,198,188,0.09);
+  --bdr-2:          rgba(214,198,188,0.16);
+  --bdr-3:          rgba(214,198,188,0.28);
+  --divider:        rgba(214,198,188,0.11);
+  --glass-bg:       rgba(38,29,24,0.85);
+  --elev-1:         0 1px 2px rgba(0,0,0,.20), 0 4px 12px rgba(0,0,0,.30), 0 0 8px rgba(0,0,0,.18);
+  --elev-2:         0 2px 6px rgba(0,0,0,.52), 0 18px 44px rgba(0,0,0,.46);
+  --ring:           inset 0 1px 0 rgba(255,255,255,.05);
+}
+.theme-violet {
+  color-scheme: dark;
+  --bg:             #0f0518;
+  --surface:        #1a0a2e;
+  --card:           #2a1248;
+  --card-2:         rgba(232,121,249,0.06);
+  --border:         rgba(232,121,249,0.30);
+  --border-2:       rgba(232,121,249,0.16);
+  --text:           #fdf4ff;
+  --muted2:         #e9d5ff;
+  --muted:          #c084fc;
+  --accent:         #d946ef;
+  --action-primary: #c128d7; /* beyaz yazı 3,46 → 4,61:1 (bkz. .theme-ocean) */
+  --accent-lt:      #e879f9;
+  --success:        #34d399;
+  --warning:        #fbbf24;
+  --danger:         #fb7185;
+  --bg-color:       var(--bg);
+  --card-bg:        var(--card);
+  --sidebar-color:  #1a0a2e;
+  --modal-bg:       #2a1248;
+  --popup-bg:       #2a1248;
+  --input-bg:       rgba(232,121,249,0.08);
+  --text-primary:   var(--text);
+  --text-secondary: var(--muted2);
+  --border-color:   var(--border);
+  --ovl-1:          rgba(232,121,249,0.04);
+  --ovl-2:          rgba(232,121,249,0.06);
+  --ovl-3:          rgba(232,121,249,0.08);
+  --ovl-4:          rgba(232,121,249,0.14);
+  --ovl-5:          rgba(232,121,249,0.24);
+  --bdr-1:          rgba(232,121,249,0.16);
+  --bdr-2:          rgba(232,121,249,0.30);
+  --bdr-3:          rgba(232,121,249,0.44);
+  --divider:        rgba(232,121,249,0.20);
+  --glass-bg:       rgba(42,18,72,0.85);
+  --elev-1:         0 1px 2px rgba(0,0,0,.20), 0 4px 12px rgba(0,0,0,.30), 0 0 8px rgba(0,0,0,.18);
+  --elev-2:         0 2px 6px rgba(0,0,0,.52), 0 18px 44px rgba(0,0,0,.46);
+  --ring:           inset 0 1px 0 rgba(255,255,255,.05);
+}
+.theme-sand {
+  color-scheme: light;
+  --bg:             #f4ece0;
+  --surface:        #e7dbc9;
+  --card:           #fdf8f0;
+  --card-2:         rgba(120,85,55,0.04);
+  --border:         rgba(120,85,55,0.18);
+  --border-2:       rgba(120,85,55,0.10);
+  --text:           #2b221a;
+  --muted2:         #6f5c46;
+  /* 0.12.1: #97836a kartta 3,44:1, zeminde 3,11:1'di; aynı ton, OKLCH açıklığı düşük (≥ 4,62:1). */
+  --muted:          #7a674f;
+  --accent:         #b45309;
+  /* #d97706 krem zeminde 3,19:1'di (PSL-04). */
+  --accent-lt:      #92400e;
+  --success:        #047857;
+  --warning:        #b45309;
+  --danger:         #b91c1c;
+  --bg-color:       var(--bg);
+  --card-bg:        var(--card);
+  --sidebar-color:  #e7dbc9;
+  --modal-bg:       #fdf8f0;
+  --popup-bg:       #fdf8f0;
+  --input-bg:       rgba(120,85,55,0.05);
+  --text-primary:   var(--text);
+  --text-secondary: var(--muted2);
+  --border-color:   var(--border);
+  /* Açık tema — katman tinti koyulaşarak iner (bkz. .theme-modern) */
+  --ovl-1:          rgba(120,85,55,0.025);
+  --ovl-2:          rgba(120,85,55,0.04);
+  --ovl-3:          rgba(120,85,55,0.055);
+  --ovl-4:          rgba(120,85,55,0.09);
+  --ovl-5:          rgba(120,85,55,0.16);
+  --bdr-1:          rgba(120,85,55,0.10);
+  --bdr-2:          rgba(120,85,55,0.18);
+  --bdr-3:          rgba(120,85,55,0.30);
+  --divider:        rgba(120,85,55,0.14);
+  --glass-bg:       var(--card);
+  --elev-1:         0 1px 2px rgba(69,45,20,.04), 0 4px 12px rgba(69,45,20,.08), 0 0 8px rgba(69,45,20,.04);
+  --elev-2:         0 2px 6px rgba(69,45,20,.10), 0 18px 44px rgba(69,45,20,.14);
+  --ring:           inset 0 1px 0 rgba(255,255,255,.85);
 }
 
-[data-theme="light"] {
-  --bg-window: #f6f7f9;
-  --bg-sidebar: #eef0f4;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f1f5f9;
-  --bg-input: #ffffff;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text-strong: #0f172a;
-  --text-primary: #1e293b;
-  --text-muted: #64748b;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.12);
-  --link-blue: #2563eb;
-  --success: #16a34a;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --slider-track: #cbd5e1;
+/* ── Anlamsal yüzey token'ları (kabuk 0.7.0, STANDARTLAR §9 «Yüzey katmanları») ──
+   Sorun (denetim 2026-10-07): aynı «hafif dolgu» işi için beş token vardı
+   (`--card-2`, `--ovl-1`, `--glass-bg`, `--ovl-2`, `--ovl-3`); Karanlık'ta hepsi
+   #161616–#1d1d1d arasında, her uygulama başka birini seçmişti (Belge oluştur
+   kartı `--card-2`, Çizge `--ovl-2`, kabuk `.glass` `--glass-bg`). Bileşen artık
+   ROLÜ yazar, değer buradan gelir:
+     --yuzey-zemin    sayfa kanvası (sidebar/header/main'in altı)       = --surface
+     --yuzey-panel    kenar çubuğu, üst çubuk, ana panel, pencere       = --card
+     --yuzey-kart     panel üstündeki kart (.glass, KPI, oluştur/dosya) = --glass-bg
+     --yuzey-girinti  bırakma alanı, boş durum, iç alan (girinti)       = --ovl-1
+     --yuzey-arac     toolbar şeridi, segment yuvası                    = --ovl-3
+   Ayrışma dolgunun yanında kenar ve gölgeyle kurulur (§9 «üç sinyal»): kart düz
+   `--bdr-2` + `--elev-1`, girinti 1.5 px kesik `--bdr-2` ve gölgesiz, araç şeridi
+   `--bdr-1` ve gölgesiz. Bütün temalarda (0.35.2'den beri Okyanus ve Karanlık da) kart dolgusu
+   paneli verir (`--glass-bg` = kart rengi); ayrım kenar + gölgededir.
+   `--card-2` ve `--ovl-1..3` silinmedi (geriye uyum); yeni kodda yüzey için
+   bunlar değil yukarıdakiler yazılır. Tanım her tema seçicisinde: `var()` tema
+   sınıfının bulunduğu elemanda çözülür (§12b «köprü token'ı» tuzağı). */
+:root,
+.theme-karanlik, .theme-modern, .theme-sage, .theme-ocean,
+.theme-forest, .theme-sunset, .theme-violet, .theme-sand {
+  --yuzey-zemin:   var(--surface);
+  --yuzey-panel:   var(--card);
+  --yuzey-kart:    var(--glass-bg);
+  --yuzey-girinti: var(--ovl-1);
+  --yuzey-arac:    var(--ovl-3);
 }
 
-[data-theme="emerald"] {
-  --bg-window: #0d1613;
-  --bg-sidebar: #111d19;
-  --bg-card: #15241f;
-  --bg-card-hover: #1a2d27;
-  --bg-input: #0a120f;
-  --border-subtle: #1f352e;
-  --border-strong: #2c4b41;
-  --text-strong: #ecfdf5;
-  --text-primary: #d1fae5;
-  --text-muted: #7aa395;
-  --accent: #10b981;
-  --accent-hover: #059669;
-  --accent-soft: rgba(16, 185, 129, 0.16);
-  --link-blue: #34d399;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --slider-track: #233b33;
+/* ── Kategorik renkler (kabuk 0.6.2, STANDARTLAR §9 «Kategorik renkler») ──
+   Anlam taşımayan ayrım renkleri: etiket, kategori rozeti, takvim türü, modül
+   işareti. Durum (başarı/uyarı/hata) için --success/--warning/--danger
+   kullanılır, bunlar değil. Sıra: mor, çivit, menekşe, camgöbeği, pembe,
+   turuncu. Koyu temalarda açık ton (400), açık temalarda koyu ton (600):
+   metin olarak kartın üstünde okunur, %10 zemin / %20 kenarlıkla rozet olur.
+   Tailwind'de `text-kat-1`, `bg-kat-1/10` (tailwind.css @theme). */
+:root,
+.theme-karanlik, .theme-ocean, .theme-forest, .theme-sunset, .theme-violet {
+  --kat-1: #c084fc;
+  --kat-2: #818cf8;
+  --kat-3: #a78bfa;
+  --kat-4: #22d3ee;
+  --kat-5: #f472b6;
+  --kat-6: #fb923c;
+}
+.theme-modern, .theme-sage, .theme-sand {
+  --kat-1: #9333ea;
+  --kat-2: #4f46e5;
+  --kat-3: #7c3aed;
+  --kat-4: #0891b2;
+  --kat-5: #db2777;
+  --kat-6: #ea580c;
+}
+/* ── Bilgi rengi (kabuk 0.36.0, 2026-11-11) ──
+   KpiKart «blue» tonu ve bilgi vurgusu. Vurgu rengi mavi olan temada vurgunun kendisi;
+   vurgusu yeşil (Orman, Adaçayı), mor (Menekşe) ya da turuncu (Kum) olan temada mavi.
+   Sebep (ölçüm 2026-11-11): bu temalarda «Devam Eden» ikonu başarı/uyarı/mor ikonla
+   aynı ya da çok yakın renkteydi (Kum'da ikisi de #b45309, Orman ve Adaçayı'nda iki yeşil). */
+:root,
+.theme-karanlik, .theme-ocean, .theme-modern, .theme-sunset {
+  --bilgi: var(--accent);
+}
+.theme-forest, .theme-violet {
+  --bilgi: #60a5fa;
+}
+.theme-sage, .theme-sand {
+  --bilgi: #2563eb;
 }
 
-[data-theme="amethyst"] {
-  --bg-window: #15121d;
-  --bg-sidebar: #1b1726;
-  --bg-card: #211c2e;
-  --bg-card-hover: #292339;
-  --bg-input: #110e17;
-  --border-subtle: #2f2842;
-  --border-strong: #41375b;
-  --text-strong: #f5f3ff;
-  --text-primary: #ede9fe;
-  --text-muted: #9b8eb8;
-  --accent: #8b5cf6;
-  --accent-hover: #7c3aed;
-  --accent-soft: rgba(139, 92, 246, 0.16);
-  --link-blue: #a78bfa;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --slider-track: #352d4b;
+
+/* ── Durum metni belirteçleri (kabuk 0.7.5, denetim PSL-04) ──
+   --success/--warning/--danger dolgu, kenar ve ikon tonudur. Açık temalarda bu
+   tonlar yazı olarak AA'yı geçmiyordu (Modern beyazda #f59e0b 2,15:1, #10b981
+   2,54:1, #ef4444 3,76:1). Yazı olarak kullanıldığında bu belirteçler yazılır:
+   rozet metni, durum etiketi, tehlike düğmesi yazısı. Tailwind'de `text-success`
+   / `text-warning` / `text-danger` bunlara bağlıdır (tailwind.css `--text-color-*`);
+   `bg-success/10`, `border-danger/20` ton belirtecini kullanmaya devam eder.
+   Koyu temalarda ton zaten okunur: belirteç tonun kendisi. Açık temalarda koyu
+   ton; kart, zemin ve %10 rozet zemini üstünde ≥ 4,5:1 (ölçüm README 0.7.5).
+   Her tema seçicisinde tanımlı (§12b köprü token'ı tuzağı). */
+:root,
+.theme-karanlik, .theme-ocean, .theme-forest, .theme-sunset, .theme-violet {
+  --success-text: var(--success);
+  --warning-text: var(--warning);
+  --danger-text:  var(--danger);
+}
+.theme-modern {
+  --success-text: #047857;
+  --warning-text: #92400e;
+  --danger-text:  #b91c1c;
+}
+.theme-sage {
+  --success-text: #166534;
+  --warning-text: #8a5a14;
+  --danger-text:  #a8322e;
+}
+.theme-sand {
+  --success-text: #065f46;
+  --warning-text: #92400e;
+  --danger-text:  #b91c1c;
+}
+/* Tailwind durum yazı sınıfları metin belirtecine bağlanır. Uygulamaların @theme'i
+   `text-danger`'ı --color-danger (ton) ile üretiyor; aynı `utilities` katmanında
+   sonra gelen bu kural onu geçer, `hover:text-white` gibi değiştiricili sınıflar
+   (daha yüksek özgüllük) yine kazanır. Tailwind'siz uygulamada etkisizdir. */
+@layer utilities {
+  .text-success, .text-\[var\(--success\)\], .text-\[color\:var\(--success\)\] { color: var(--success-text); }
+  .text-warning, .text-\[var\(--warning\)\], .text-\[color\:var\(--warning\)\] { color: var(--warning-text); }
+  .text-danger,  .text-\[var\(--danger\)\],  .text-\[color\:var\(--danger\)\]  { color: var(--danger-text); }
+  .text-success\/90 { color: color-mix(in srgb, var(--success-text) 90%, transparent); }
+  .text-success\/80 { color: color-mix(in srgb, var(--success-text) 80%, transparent); }
+  .text-success\/70 { color: color-mix(in srgb, var(--success-text) 70%, transparent); }
+  .text-warning\/90 { color: color-mix(in srgb, var(--warning-text) 90%, transparent); }
+  .text-warning\/80 { color: color-mix(in srgb, var(--warning-text) 80%, transparent); }
+  .text-warning\/70 { color: color-mix(in srgb, var(--warning-text) 70%, transparent); }
+  .text-warning\/60 { color: color-mix(in srgb, var(--warning-text) 60%, transparent); }
+  .text-danger\/90  { color: color-mix(in srgb, var(--danger-text) 90%, transparent); }
+  .text-danger\/80  { color: color-mix(in srgb, var(--danger-text) 80%, transparent); }
+  .text-danger\/70  { color: color-mix(in srgb, var(--danger-text) 70%, transparent); }
 }
 
-[data-theme="amber"] {
-  --bg-window: #171410;
-  --bg-sidebar: #1d1914;
-  --bg-card: #241f18;
-  --bg-card-hover: #2d261d;
-  --bg-input: #120f0c;
-  --border-subtle: #362e23;
-  --border-strong: #4a3f30;
-  --text-strong: #fffbeb;
-  --text-primary: #fef3c7;
-  --text-muted: #a6957c;
-  --accent: #f59e0b;
-  --accent-hover: #d97706;
-  --accent-soft: rgba(245, 158, 11, 0.16);
-  --link-blue: #fbbf24;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --slider-track: #3d3428;
+/* ── Marka adı yazısı (kabuk 0.7.5, denetim KBK-04; kullanıcı kararı «açık temada koyu ton») ──
+   Kenar çubuğundaki ürün adı ve Hakkında başlığı `text-brand-lt` ile marka rengini
+   YAZI olarak kullanır. --brand-lt koyu tema için açık tondur; açık temada beyaz
+   kartta 2,4–3,8:1 kalıyordu (Arkiv #06b6d4 2,43:1). Açık temalarda yazı rengi
+   --brand-lt'nin OKLCH açıklığı L ≤ 0,45'e kırpılmış hâlidir: ton ve doygunluk
+   aynı, zaten koyu ton değişmez. 14 marka × 3 açık tema × kart/zemin/kenar
+   çubuğu zemininde en düşük 4,73:1 (README 0.7.5). Marka kutusu/glif --brand
+   ile çizilir, etkilenmez. Göreli renk sözdizimini tanımayan eski tarayıcıda
+   değer geçersiz olur, yazı üst öğenin metin rengini alır (okunur kalır). */
+:root,
+.theme-karanlik, .theme-ocean, .theme-forest, .theme-sunset, .theme-violet {
+  --brand-yazi: oklch(from var(--brand-lt) max(l, 0.72) c h);
+}
+.theme-modern, .theme-sage, .theme-sand {
+  --brand-yazi: oklch(from var(--brand-lt) min(l, 0.45) c h);
+}
+.text-brand-lt {
+  color: var(--brand-yazi, var(--brand-lt)) !important;
 }
 
-[data-theme="rose"] {
-  --bg-window: #181114;
-  --bg-sidebar: #1f161a;
-  --bg-card: #261b20;
-  --bg-card-hover: #302228;
-  --bg-input: #120d0f;
-  --border-subtle: #38262e;
-  --border-strong: #4e3440;
-  --text-strong: #fff1f2;
-  --text-primary: #ffe4e6;
-  --text-muted: #ab8693;
-  --accent: #f43f5e;
-  --accent-hover: #e11d48;
-  --accent-soft: rgba(244, 63, 94, 0.16);
-  --link-blue: #fb7185;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --slider-track: #412c35;
+/* Üst çubuk ve kenar çubuğu yüzeyi: bdr-2 kenarlık + elev-1 gölge.
+   Pusula'da <header> ve <aside> "rounded-tarus tarus-surface-card" kullanır. */
+@layer components {
+  .tarus-surface-card {
+    border-color: var(--bdr-2);
+    box-shadow: var(--elev-1), var(--ring) !important;
+  }
+}
+/* Kabuk paneli kenar rengi KARARI (kabuk 0.7.0, STANDARTLAR §12b): kenar çubuğu,
+   üst çubuk ve ana panel `--bdr-2`. Önceden Tailwind uygulamalarında JSX'teki
+   `border-default` (utilities katmanı, `--border` .07) yukarıdaki katmanlı kuralı
+   eziyor, yedi uygulama #222, altı uygulama #292929 çiziyordu (denetim 2026-10-07).
+   Bu kural KATMANSIZ: katmansız kural her katmanı yener, utility'den bağımsız tek
+   renk verir. Yalnız renk yazılır; kenarın varlığı ve kalınlığı uygulamada kalır.
+   Model/Çizge'nin kendi `.tarus-sidebar` / `.tarus-header` / `.tarus-main-card`
+   kuralları (`var(--border)`, tek sınıf) etiket+sınıf özgüllüğüyle (0,1,1) geçilir. */
+.tarus-surface-card.border-default,
+aside.tarus-sidebar, header.tarus-header, main.tarus-main-card {
+  border-color: var(--bdr-2);
 }
 
-[data-theme="ocean"] {
-  --bg-window: #0d151e;
-  --bg-sidebar: #111c28;
-  --bg-card: #152231;
-  --bg-card-hover: #1b2b3d;
-  --bg-input: #0a1017;
-  --border-subtle: #1f3348;
-  --border-strong: #2b4662;
-  --text-strong: #f0f9ff;
-  --text-primary: #e0f2fe;
-  --text-muted: #7c9bb8;
-  --accent: #0ea5e9;
-  --accent-hover: #0284c7;
-  --accent-soft: rgba(14, 165, 233, 0.16);
-  --link-blue: #38bdf8;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --slider-track: #243b52;
+/* Kenar çubuğu seçili satırı — Pusula standardı. Uygulamaların kendi eski
+   kuralları (yalnız --elev-1, ışımasız vb.) ne olursa olsun aynı görünsün diye
+   !important. Belge .active / .tarus-nav-item.active kullanıyor. */
+:is(.tarus-sidebar-item, .tarus-nav-item):is(.is-active, .active) {
+  background: color-mix(in srgb, var(--accent) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 18%, transparent), var(--elev-1) !important;
+  color: var(--accent-lt) !important;
+}
+/* Açık temalar: dar gezinme alanında yüzeyden net ayrışan opak zemin ve gölge.
+   Yazı --accent-lt (açık temalarda vurgunun koyu yazı tonu): --accent %12 vurgu
+   zemininde 4,04 (Kahve) / 4,33 (Adaçayı) / 4,37 (Modern):1 kalıyordu (0.12.1). */
+:is(.theme-modern, .theme-sand, .theme-sage) :is(.tarus-sidebar-item, .tarus-nav-item):is(.is-active, .active) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card)) !important;
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--bdr-2)) !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important; /* tarus-bilesen.css ve Pusula ile aynı (2026-10-03) */
+  color: var(--accent-lt) !important;
+}
+:is(.theme-modern, .theme-sand, .theme-sage) :is(.tarus-sidebar-item, .tarus-nav-item):is(.is-active, .active) :is(svg, span, div, p) {
+  color: var(--accent-lt) !important;
+}
+/* Sayaç rozeti (okunmamış sayısı vb.) dolu vurgu zeminlidir: yukarıdaki «etkin
+   öğenin içi vurgu rengi» kuralı rakamı zeminle aynı renge boyuyordu (Posta
+   Yıldızlı / hesap rozeti, 2026-10-06). `.tarus-sayac` sınıflı rozet ve renkli
+   zemindeki baş harf avatarı (`.tarus-avatar-harf`) beyaz kalır;
+   özgüllük (0,4,0) yukarıdaki (0,3,1) kurallarını ve tarus-bilesen.css'tekini geçer.
+   0.7.0: nötr sayaç (`.tarus-sayac.is-notr`, öğe sayısı; dolu zemini yok) hariç:
+   o, seçili öğede öğenin vurgu rengini alır (ölçü ve zemin tarus-bilesen.css). */
+:is(.tarus-sidebar-item, .tarus-nav-item):is(.is-active, .active) :is(.tarus-sayac:not(.is-notr), .tarus-avatar-harf):is(.tarus-sayac, .tarus-avatar-harf),
+:is(.theme-modern, .theme-sand, .theme-sage) :is(.tarus-sidebar-item, .tarus-nav-item):is(.is-active, .active) :is(.tarus-sayac:not(.is-notr), .tarus-avatar-harf) {
+  color: #fff !important;
 }
 
-[data-theme="cyber"] {
-  --bg-window: #0a0b10;
-  --bg-sidebar: #0e1017;
-  --bg-card: #131620;
-  --bg-card-hover: #191d2b;
-  --bg-input: #07080c;
-  --border-subtle: #1e2436;
-  --border-strong: #2d3652;
-  --text-strong: #ecfeff;
-  --text-primary: #cffafe;
-  --text-muted: #7b88a8;
-  --accent: #06b6d4;
-  --accent-hover: #0891b2;
-  --accent-soft: rgba(6, 182, 212, 0.16);
-  --link-blue: #22d3ee;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #fb7185;
-  --slider-track: #252d44;
+/* ── Bildirim penceresi (components/NotificationBell.tsx) ─────────────────
+   Görünüm Pusula'nınki (kullanıcı kararı 2026-09-29); değerler Pusula'da
+   ölçüldü. Uygulamaların Tailwind temaları, sıfırlama katmanı (Çizge'de yok)
+   ve kendi kuralları aynı sınıfı farklı çizdiği için pencere yalnız bu
+   dosyadaki `tarus-bildirim-*` sınıflarıyla çizilir. Seçiciler `.tarus-bildirim`
+   altında (0,2,0): uygulamaların tek sınıflık kuralları bunları ezemez. */
+.tarus-bildirim { position: relative; display: inline-flex; }
+/* Pusula harf aralığını her yerde sıfırlıyor (index.html: * { letter-spacing: 0 }). */
+.tarus-bildirim, .tarus-bildirim * { letter-spacing: 0; }
+.tarus-bildirim :is(button, ul, li, p) { margin: 0; }
+.tarus-bildirim button { font: inherit; letter-spacing: normal; text-transform: none; cursor: pointer; }
+.tarus-bildirim button:disabled { cursor: not-allowed; }
+.tarus-bildirim ul { list-style: none; padding: 0; }
+.tarus-bildirim .tarus-bildirim-sayi {
+  position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 4px;
+  display: flex; align-items: center; justify-content: center; border-radius: 999px;
+  background: #dc2626; color: #fff; font-size: 10px; font-weight: 900; line-height: 15px;
+}
+.tarus-bildirim .tarus-bildirim-pencere {
+  width: 390px; max-width: calc(100vw - 32px); max-height: min(70vh, 640px);
+  display: flex; flex-direction: column; overflow: hidden; text-align: left;
+  background: var(--card); color: var(--text); border: 1px solid var(--bdr-2); border-radius: 14px;
+  box-shadow: var(--elev-2), var(--ring);
+  font-size: 16px; line-height: 24px; font-weight: 400;
+}
+@media (max-width: 1023px) {
+  /* Üst konum `--tarus-acilir-ust` (varsayılan 88 px, tek satırlı üst çubuk); iki
+     satırlı üst çubukta (`.tarus-ust-cubuk-arama`) tarus-duzen.css 136 px verir. */
+  .tarus-bildirim .tarus-bildirim-pencere {
+    position: fixed; top: var(--tarus-acilir-ust, 88px); left: 12px; right: 12px; width: auto; max-width: none;
+    max-height: calc(100dvh - var(--tarus-acilir-ust, 88px) - 12px);
+  }
+}
+.tarus-bildirim .tarus-bildirim-baslik {
+  flex-shrink: 0; min-height: 50px; padding: 16px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--bdr-1); background: var(--ovl-2);
+}
+.tarus-bildirim .tarus-bildirim-grup { display: flex; align-items: center; gap: 6px; }
+.tarus-bildirim .tarus-bildirim-baslik-yazi { font-size: 12px; line-height: 16px; font-weight: 900; color: var(--text-primary); }
+.tarus-bildirim .tarus-bildirim-kucuk { font-size: 10px; line-height: 15px; font-weight: 400; color: var(--text-secondary); }
+.tarus-bildirim .tarus-bildirim-mavi { color: oklch(62.3% 0.214 259.815); }
+.tarus-bildirim .tarus-bildirim-ikon {
+  width: 20px; height: 20px; padding: 4px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 4px; background: transparent; color: var(--text-secondary);
+}
+.tarus-bildirim .tarus-bildirim-ikon:hover { background: var(--ovl-3); color: var(--text-primary); }
+.tarus-bildirim .tarus-bildirim-ikon:disabled { opacity: .6; background: transparent; color: var(--text-secondary); }
+.tarus-bildirim .tarus-bildirim-sekmeler {
+  flex-shrink: 0; position: relative; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--border-color);
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.tarus-bildirim .tarus-bildirim-sekmeler::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.tarus-bildirim .tarus-bildirim-sekme {
+  height: 28px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  white-space: nowrap; border: 1px solid transparent; border-radius: 4px; background: transparent;
+  color: var(--muted2); font-size: 10px; line-height: 1; font-weight: 700;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.tarus-bildirim .tarus-bildirim-sekme:hover { background: var(--ovl-3); color: var(--text); }
+.tarus-bildirim .tarus-bildirim-sekme.is-active {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--bdr-2));
+  background: color-mix(in srgb, var(--accent) 12%, var(--ovl-3)); color: var(--text);
+}
+:is(.theme-modern, .theme-sand, .theme-sage) .tarus-bildirim .tarus-bildirim-sekme.is-active {
+  background-color: color-mix(in srgb, var(--accent) 12%, var(--card)); color: var(--accent-lt);
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--bdr-2)); box-shadow: 0 1px 3px 0 rgba(0, 0, 0, .05);
+}
+.tarus-bildirim .tarus-bildirim-filtre-kutu { position: relative; }
+.tarus-bildirim .tarus-bildirim-filtre {
+  height: 28px; padding: 0 8px; display: flex; align-items: center; gap: 6px; border-radius: 4px;
+  border: 1px solid var(--border-color); background: var(--ovl-2); color: var(--text-secondary);
+  font-size: 10px; line-height: 15px; font-weight: 700; transition: all 150ms ease;
+}
+.tarus-bildirim .tarus-bildirim-filtre:hover { color: var(--text-primary); }
+.tarus-bildirim .tarus-bildirim-filtre.is-secili {
+  border-color: oklch(62.3% 0.214 259.815 / .6); background: oklch(62.3% 0.214 259.815 / .1); color: oklch(70.7% 0.165 254.624);
+}
+.tarus-bildirim .tarus-bildirim-filtre-etiket { max-width: 95px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tarus-bildirim .tarus-bildirim-secenekler {
+  position: absolute; right: 0; top: 100%; margin-top: 4px; width: 192px; max-height: 224px; overflow-y: auto;
+  z-index: 50; padding: 4px 0; border: 1px solid var(--border-color); border-radius: 8px;
+  background: var(--popup-bg, var(--card)); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .25);
+}
+.tarus-bildirim .tarus-bildirim-secenek {
+  width: 100%; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  border: 0; background: transparent; text-align: left; color: var(--text-secondary);
+  font-size: 12px; line-height: 16px; font-weight: 400; transition: color 150ms ease, background-color 150ms ease;
+}
+.tarus-bildirim .tarus-bildirim-secenek:hover { background: var(--ovl-4); color: var(--text-primary); }
+.tarus-bildirim .tarus-bildirim-secenek.is-secili { background: oklch(62.3% 0.214 259.815 / .1); color: oklch(70.7% 0.165 254.624); font-weight: 700; }
+.tarus-bildirim .tarus-bildirim-secenek-sayi { font-size: 10px; opacity: .6; }
+.tarus-bildirim .tarus-bildirim-kaydir { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.tarus-bildirim .tarus-bildirim-kaydir::-webkit-scrollbar { width: 4px; height: 4px; }
+.tarus-bildirim .tarus-bildirim-kaydir::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.tarus-bildirim .tarus-bildirim-kaydir::-webkit-scrollbar-track { margin: 0; border: 0; background: transparent; }
+.tarus-bildirim .tarus-bildirim-kaydir::-webkit-scrollbar-thumb { min-height: 28px; border: 0; border-radius: 999px; background: var(--accent); }
+.tarus-bildirim .tarus-bildirim-kaydir::-webkit-scrollbar-thumb:hover { background: var(--accent-lt); }
+:is(.theme-modern, .theme-sage) .tarus-bildirim .tarus-bildirim-kaydir::-webkit-scrollbar-thumb { background: #cbd5e1; }
+@supports not selector(::-webkit-scrollbar) {
+  .tarus-bildirim .tarus-bildirim-kaydir { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+  :is(.theme-modern, .theme-sage) .tarus-bildirim .tarus-bildirim-kaydir { scrollbar-color: #cbd5e1 transparent; }
+}
+.tarus-bildirim .tarus-bildirim-bos {
+  padding: 24px 12px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  font-size: 10px; line-height: 15px; color: var(--text-secondary);
+}
+.tarus-bildirim .tarus-bildirim-bos svg { margin-bottom: 6px; opacity: .5; }
+.tarus-bildirim .tarus-bildirim-uyarilar { flex-shrink: 0; border-bottom: 1px solid var(--border-color); }
+.tarus-bildirim .tarus-bildirim-uyari {
+  display: flex; align-items: flex-start; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--warning) 5%, transparent);
+}
+.tarus-bildirim .tarus-bildirim-uyari:last-child { border-bottom: 0; }
+.tarus-bildirim .tarus-bildirim-uyari.is-tiklanir { cursor: pointer; }
+.tarus-bildirim .tarus-bildirim-uyari.is-tiklanir:hover { background: color-mix(in srgb, var(--warning) 10%, transparent); }
+.tarus-bildirim .tarus-bildirim-uyari-etiket { font-size: 10px; line-height: 15px; font-weight: 900; color: var(--warning-text); }
+.tarus-bildirim .tarus-bildirim-satir {
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-bottom: 1px solid var(--border-color);
+}
+.tarus-bildirim .tarus-bildirim-kap:last-child .tarus-bildirim-satir { border-bottom: 0; }
+.tarus-bildirim .tarus-bildirim-satir.is-okunmamis { background: oklch(62.3% 0.214 259.815 / .05); cursor: pointer; }
+.tarus-bildirim .tarus-bildirim-icerik { flex: 1; min-width: 0; }
+.tarus-bildirim .tarus-bildirim-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.tarus-bildirim .tarus-bildirim-kategori { font-size: 10px; line-height: 15px; font-weight: 900; color: var(--text-secondary); }
+.tarus-bildirim .tarus-bildirim-nokta { margin-left: auto; width: 6px; height: 6px; flex-shrink: 0; border-radius: 999px; background: oklch(62.3% 0.214 259.815); }
+.tarus-bildirim .tarus-bildirim-satir-baslik {
+  display: flex; align-items: flex-start; gap: 4px; min-width: 0;
+  font-size: 12px; line-height: 16px; font-weight: 700; color: var(--text-primary);
+}
+/* Uzun başlık alt satıra sarar (en çok 3 satır); simge hep ilk satırın başında sabit durur. */
+.tarus-bildirim .tarus-bildirim-satir-baslik > span {
+  min-width: 0; overflow: hidden; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+}
+.tarus-bildirim .tarus-bildirim-satir-baslik > svg { flex-shrink: 0; margin-top: 2px; }
+.tarus-bildirim .tarus-bildirim-metin {
+  margin-top: 2px; font-size: 10px; line-height: 15px; color: var(--text-secondary); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tarus-bildirim .tarus-bildirim-ac {
+  margin-top: 2px; padding: 0; display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent;
+  font-size: 10px; line-height: 15px; font-weight: 700; color: oklch(62.3% 0.214 259.815);
+}
+.tarus-bildirim .tarus-bildirim-ac:hover { color: oklch(70.7% 0.165 254.624); }
+.tarus-bildirim .tarus-bildirim-islemler { flex-shrink: 0; display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 150ms ease; }
+.tarus-bildirim .tarus-bildirim-satir:hover .tarus-bildirim-islemler { opacity: 1; }
+/* Kabuk 0.42.4 (2026-11-18, kullanıcı: «okundu olarak bile işaretleyemiyorum»): yalnız :hover dokunmatikte ve dar
+   pencerede hiç görünmüyordu. Klavye odağında, okunmamış satırda ve fareli olmayan cihazda işlemler hep görünür. */
+.tarus-bildirim .tarus-bildirim-satir:focus-within .tarus-bildirim-islemler,
+.tarus-bildirim .tarus-bildirim-satir.is-okunmamis .tarus-bildirim-islemler { opacity: 1; }
+@media (hover: none) { .tarus-bildirim .tarus-bildirim-islemler { opacity: 1; } }
+.tarus-bildirim .tarus-bildirim-islemler .tarus-bildirim-ikon:hover { background: var(--ovl-4); }
+.tarus-bildirim .tarus-bildirim-sil {
+  width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--danger);
+}
+.tarus-bildirim .tarus-bildirim-sil:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.tarus-bildirim .seviye-info { color: oklch(62.3% 0.214 259.815); }
+.tarus-bildirim .seviye-success { color: var(--success-text); }
+.tarus-bildirim .seviye-warning { color: var(--warning-text); }
+.tarus-bildirim .seviye-error { color: var(--danger-text); }
+
+
+/* ── Açık tema: solid zemin üstündeki yazı beyaz (STANDARTLAR §17b istisnası) ──
+   2026-10-03'te Pusula `Frontend/index.css`'ten kabuğa alındı; uygulamalardaki kendi
+   kopyaları (Sistem, Hesap, Arkiv: daha kısa liste) silinir. Açık temalarda
+   `.text-white` metin rengine döner; solid renkli zemin İÇİNDEKİ metin ve ikonlar
+   beyaz kalır. Daraltma: koyu yarı saydam zeminler (`bg-black/60…90`) yalnız
+   `fixed` OLMAYAN elemanda sayılır. Pencere perdesi (`fixed inset-0 bg-black/60`)
+   listede olduğu için içindeki beyaz kartın bütün yazısı beyaza dönüyordu
+   (Pusula Şirket Beyni, 1.7.3). Görüntüleyici başlığı ve avatar katmanı
+   (`absolute`) beyaz yazıyı korur. */
+:is(.theme-modern, .theme-sand, .theme-sage) .text-white { color: var(--text) !important; }
+:is(.theme-modern, .theme-sand, .theme-sage) :is(
+  .bg-blue-600, .bg-blue-700, .bg-blue-800,
+  .bg-red-500, .bg-red-600, .bg-red-700,
+  .bg-emerald-600, .bg-emerald-700,
+  .bg-slate-700, .bg-slate-800, .bg-slate-900,
+  .bg-cyan-600, .bg-cyan-700,
+  .bg-sky-700, .bg-sky-800,
+  .bg-violet-600, .bg-violet-700, .bg-violet-800,
+  .bg-indigo-500, .bg-indigo-600, .bg-indigo-700,
+  .bg-amber-400, .bg-amber-500, .bg-amber-600,
+  .bg-orange-400, .bg-orange-500, .bg-orange-600,
+  .bg-lime-600, .bg-lime-700,
+  .bg-blue-500, .bg-emerald-500, .bg-gray-500, .bg-gray-600, .bg-green-400, .bg-green-500, .bg-green-600, .bg-yellow-500,
+  .bg-purple-500, .bg-purple-600, .bg-rose-500, .bg-rose-600,
+  .bg-accent, .bg-\[var\(--accent\)\], .tarus-logo-icon, .tarus-marka-kutusu, .app-icon-bg,
+  /* --action-primary açık temada --accent; Pusula mesaj balonu bunu kullanıyordu,
+     listede olmadığı için yazı siyah çıkıyordu (2026-11-03). */
+  .bg-action-primary,
+  .bg-danger, .bg-success, .bg-warning, .bg-brand,
+  .bg-\[var\(--danger\)\], .bg-\[var\(--success\)\], .bg-\[color\:var\(--warning\)\],
+  .bg-black\/60:not(.fixed), .bg-black\/70:not(.fixed), .bg-black\/80:not(.fixed), .bg-black\/90:not(.fixed),
+  .tarus-button-danger.is-solid
+) :is(.text-white, svg, span, p, div, strong, b) {
+  color: #ffffff !important;
+}
+/* Aynı elemanda hem zemin hem text-white (descendant kendi kendine eşleşmez). */
+:is(.theme-modern, .theme-sand, .theme-sage) :is(
+  .bg-blue-600, .bg-blue-700, .bg-blue-800,
+  .bg-red-500, .bg-red-600, .bg-red-700,
+  .bg-emerald-600, .bg-emerald-700,
+  .bg-slate-700, .bg-slate-800, .bg-slate-900,
+  .bg-cyan-600, .bg-cyan-700,
+  .bg-sky-700, .bg-sky-800,
+  .bg-violet-600, .bg-violet-700, .bg-violet-800,
+  .bg-indigo-500, .bg-indigo-600, .bg-indigo-700,
+  .bg-amber-400, .bg-amber-500, .bg-amber-600,
+  .bg-orange-400, .bg-orange-500, .bg-orange-600,
+  .bg-lime-600, .bg-lime-700,
+  .bg-blue-500, .bg-emerald-500, .bg-gray-500, .bg-gray-600, .bg-green-400, .bg-green-500, .bg-green-600, .bg-yellow-500,
+  .bg-purple-500, .bg-purple-600, .bg-rose-500, .bg-rose-600,
+  .bg-accent, .bg-\[var\(--accent\)\], .tarus-logo-icon, .tarus-marka-kutusu, .app-icon-bg,
+  .bg-action-primary,
+  .bg-danger, .bg-success, .bg-warning, .bg-brand,
+  .bg-\[var\(--danger\)\], .bg-\[var\(--success\)\], .bg-\[color\:var\(--warning\)\],
+  .bg-black\/60:not(.fixed), .bg-black\/70:not(.fixed), .bg-black\/80:not(.fixed), .bg-black\/90:not(.fixed),
+  .tarus-button-danger.is-solid,
+  /* Baş harf avatarı (BasHarf) tanımı gereği dolu zemin + beyaz harf; zemin
+     listede olmayan bir renk olunca (ör. müellif `bg-kat-3`) harf siyah çıkıyordu
+     (Pusula Borçlar › Müellif Alacakları, 2026-10-08). */
+  .tarus-avatar-harf
+).text-white {
+  color: #ffffff !important;
 }
 
-[data-theme="coffee"] {
-  --bg-window: #161311;
-  --bg-sidebar: #1d1916;
-  --bg-card: #241f1b;
-  --bg-card-hover: #2d2621;
-  --bg-input: #110e0c;
-  --border-subtle: #352e28;
-  --border-strong: #4a4037;
-  --text-strong: #faf6f2;
-  --text-primary: #efe6dd;
-  --text-muted: #9c8f84;
-  --accent: #c08457;
-  --accent-hover: #a86f44;
-  --accent-soft: rgba(192, 132, 87, 0.18);
-  --link-blue: #d69f74;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --slider-track: #3c342e;
+/* ── Katman sırası (STANDARTLAR §14d, 2026-10-03) ──
+   z-index yalnız bu token'lardan gelir; `z-[...]` ile keyfi değer yazılmaz. */
+:root {
+  --z-sticky: 10;
+  --z-header: 20;
+  --z-popup: 1000;
+  --z-dialog: 1200;
+  --z-dialog-ust: 1300;   /* Hata bildir, onay */
+  --z-toast: 9999;
+  --z-menu: 10000;        /* sağ tık menüsü */
+  --z-yakalama: 99999;    /* ekran görüntüsü */
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* ── Kabuk bileşenlerinde Tailwind ölçeği dışında kalan iki yazı boyutu (kabuk 0.6.2) ──
+   Tailwind uygulamalarında yazı boyutu `text-nano` (9), `text-tiny` (10), `text-xs`
+   (12)… ile yazılır (§10 B). Ölçekte karşılığı olmayan iki değer token'dır:
+   toast metni 13 px (§22.2) ve dosya türü ikonundaki uzantı etiketi 7 px.
+   Kullanım: `text-[length:var(--fs-md)]`; `text-[13px]` yazılmaz. Değerler
+   §10 A (`--fs-*`) ölçeğiyle aynıdır. */
+:root {
+  --fs-piko: 7px;
+  --fs-md: 13px;
 }
 
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
-  background: var(--bg-window);
-  color: var(--text-primary);
-  font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-  font-size: 13px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-  user-select: none;
+/* ── Tabular rakam (§10, §10c): tablo ve KPI'da rakamlar alt alta hizalanır. ── */
+.font-mono, .tarus-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
 }
 
-.mono {
-  font-family: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
-}
+/* ── Yerel form denetimleri: onay kutusu/radyo, kaydırıcı, renk (kabuk 0.7.5, TSR-14) ──
+   Düz CSS reçeteleri. tarus.css'te durur (tarus-bilesen.css'te değil): React'sız
+   uygulamalar (Tasarla, Pafta, Belge) yalnız tarus.css taşır, onlar da kullanır. Yerel
+   `<input>` kalır (klavye, form, ekran okuyucu tarayıcıdan gelir), yalnız görünüm
+   8 temada token'dan çizilir. Sınıf girdinin kendisine verilir:
+     <input type="checkbox" class="tarus-onay">   <input type="radio" class="tarus-onay">
+     <input type="range" class="tarus-kaydirici" style="--kaydirici-dolu: 40%">
+     <input type="color" class="tarus-renk">
+   Etiketli satır: <label class="tarus-onay-etiket"><input … class="tarus-onay"> Metin</label>.
+   Boş kutunun kenarı `--muted` (açık temalarda zemine ≥ 3:1, WCAG 1.4.11); dolu
+   kutu `--accent` + beyaz işaret. Kaydırıcının dolu kısmı isteğe bağlı
+   `--kaydirici-dolu` (yüzde) ile çizilir; verilmezse iz düz kalır. */
+@layer components {
+  .tarus-onay {
+    appearance:none; -webkit-appearance:none; flex:0 0 auto;
+    box-sizing:border-box; width:16px; height:16px; margin:0; padding:0;
+    display:inline-grid; place-content:center; vertical-align:middle; cursor:pointer;
+    border:1.5px solid var(--muted); border-radius:4px; background:var(--input-bg);
+    transition:background-color var(--t-fast, 150ms ease), border-color var(--t-fast, 150ms ease);
+  }
+  .tarus-onay[type="radio"] { border-radius:50%; }
+  .tarus-onay[type="radio"]:hover:not(:disabled) { border-color:var(--accent); }
+  .tarus-onay[type="radio"]:checked { border-color:var(--accent); background:var(--accent); }
+  .tarus-onay[type="radio"]:checked::before { content:""; width:6px; height:6px; border-radius:50%; background:#fff; }
 
-.hub-shell {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  grid-template-columns: 224px 1fr;
-  background: var(--bg-window);
-  color: var(--text-primary);
-  border: none;
-  border-radius: 0;
-  overflow: hidden;
-}
+  /* Onay kutusu — HeroUI v3 Checkbox'ın birebir görünümü (kabuk 0.30.0, kullanıcı kuralı
+     2026-11-07: «tarus kabukta checkbox olarak bu kullanılmalı», heroui.com › Checkbox).
+     16 px kutu, 6 px köşe; seçilince `--accent` zemin %70'ten %100'e büyüyerek dolar
+     (ölçek 100 ms, saydamlık 200 ms) ve işaret 150 ms'de soldan sağa çizilir (15 ms
+     gecikme); belirsiz durumda 12 px yatay çizgi. Tek sapma: boş kutunun 1 px `--muted`
+     kenarı (HeroUI koyu temada kenarsız; bizim alan zemini panelden ayrışmıyor, WCAG 1.4.11
+     ≥ 3:1). React'ta `TarusCheckbox` bu sınıfı kullanır; React'sız uygulamalar doğrudan
+     `<input type="checkbox" class="tarus-onay">` yazar. */
+  .tarus-onay[type="checkbox"] {
+    position:relative; overflow:hidden; border:1px solid var(--muted); border-radius:6px;
+    transition:background-color 200ms cubic-bezier(0,0,.2,1), border-color 200ms cubic-bezier(0,0,.2,1), transform 100ms cubic-bezier(0,0,.2,1);
+  }
+  .tarus-onay[type="checkbox"]::before {
+    content:""; position:absolute; inset:-1px; border-radius:6px; pointer-events:none;
+    background:var(--accent); opacity:0; scale:.7; transform-origin:center;
+    transition:scale 100ms linear, opacity 200ms linear, background-color 200ms cubic-bezier(0,0,.2,1);
+  }
+  .tarus-onay[type="checkbox"]::after {
+    content:""; position:absolute; inset:0; margin:auto; width:10px; height:10px; pointer-events:none;
+    background:var(--tarus-onay-isaret, #fff);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 18' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='1 9 7 14 15 4'/%3E%3C/svg%3E") center/contain no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 18' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='1 9 7 14 15 4'/%3E%3C/svg%3E") center/contain no-repeat;
+    clip-path:inset(0 100% 0 0); transition:clip-path 200ms ease;
+  }
+  .tarus-onay[type="checkbox"]:hover:not(:disabled) { border-color:color-mix(in srgb, var(--muted) 55%, var(--text)); }
+  .tarus-onay[type="checkbox"]:checked, .tarus-onay[type="checkbox"]:indeterminate { border-color:transparent; }
+  .tarus-onay[type="checkbox"]:checked::before, .tarus-onay[type="checkbox"]:indeterminate::before { opacity:1; scale:1; }
+  .tarus-onay[type="checkbox"]:hover:not(:disabled)::before { background:color-mix(in oklab, var(--accent) 88%, #000); }
+  .tarus-onay[type="checkbox"]:checked::after { clip-path:inset(0 0 0 0); transition:clip-path 150ms linear 15ms; }
+  .tarus-onay[type="checkbox"]:indeterminate::after {
+    width:12px; height:12px; clip-path:none;
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cline x1='21' x2='3' y1='12' y2='12'/%3E%3C/svg%3E");
+            mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cline x1='21' x2='3' y1='12' y2='12'/%3E%3C/svg%3E");
+  }
+  .tarus-onay[type="checkbox"][aria-invalid="true"]:not(:checked):not(:indeterminate) { border-color:var(--danger); }
+  .tarus-onay[type="checkbox"][aria-invalid="true"]::before { background:var(--danger); }
+  .tarus-onay[type="checkbox"].is-ikincil:not(:checked):not(:indeterminate) { background:var(--ovl-2); }
+  @media (prefers-reduced-motion: reduce) {
+    .tarus-onay[type="checkbox"], .tarus-onay[type="checkbox"]::before, .tarus-onay[type="checkbox"]::after { transition:none !important; }
+  }
 
-.hub-sidebar {
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  padding: 14px 10px;
-  gap: 12px;
-}
+  .tarus-onay:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .tarus-onay:disabled { cursor:not-allowed; opacity:.5; }
+  /* Etiketli satır (HeroUI `.checkbox__content`): 12 px aralık, 14 px / 500. */
+  .tarus-onay-etiket {
+    display:inline-flex; align-items:center; gap:12px; cursor:pointer; user-select:none;
+    font-size:14px; line-height:20px; font-weight:500; color:var(--text);
+  }
+  .tarus-onay-etiket:has(.tarus-onay:disabled) { cursor:not-allowed; opacity:.5; }
+  /* Alan (HeroUI `.checkbox`): etiket + altında açıklama/hata; açıklama etiketin hizasında (28 px). */
+  .tarus-checkbox { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+  .tarus-checkbox.is-yalin { display:inline-flex; vertical-align:middle; }
+  .tarus-checkbox-aciklama, .tarus-checkbox-hata {
+    width:100%; min-width:0; padding-inline-start:28px; font-size:12px; line-height:16px; color:var(--muted2); cursor:default;
+  }
+  .tarus-checkbox-hata { color:var(--danger-text, var(--danger)); }
+  .tarus-checkbox:has(.tarus-onay:disabled) .tarus-checkbox-aciklama { opacity:.5; }
+  /* Grup (HeroUI CheckboxGroup): başlık + açıklama, kutular arası 16 px. */
+  .tarus-checkbox-grup { display:flex; flex-direction:column; border:0; margin:0; padding:0; min-width:0; }
+  .tarus-checkbox-grup-baslik { padding:0; font-size:14px; line-height:20px; font-weight:600; color:var(--text); }
+  .tarus-checkbox-grup-aciklama { font-size:12px; line-height:16px; color:var(--muted2); }
+  .tarus-checkbox-grup > .tarus-checkbox { margin-top:16px; }
+  .tarus-checkbox-grup.is-yatay { flex-direction:row; flex-wrap:wrap; column-gap:16px; align-items:flex-start; }
+  .tarus-checkbox-grup.is-yatay > :is(.tarus-checkbox-grup-baslik, .tarus-checkbox-grup-aciklama) { flex-basis:100%; }
 
-.hub-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-}
+  .tarus-kaydirici {
+    --kaydirici-iz: var(--ovl-5);
+    appearance:none; -webkit-appearance:none; box-sizing:border-box;
+    width:100%; height:20px; margin:0; padding:0; background:transparent; cursor:pointer;
+  }
+  .tarus-kaydirici::-webkit-slider-runnable-track {
+    height:4px; border-radius:999px;
+    background:linear-gradient(to right, var(--accent) 0 var(--kaydirici-dolu, 0%), var(--kaydirici-iz) var(--kaydirici-dolu, 0%));
+  }
+  .tarus-kaydirici::-moz-range-track { height:4px; border-radius:999px; background:var(--kaydirici-iz); }
+  .tarus-kaydirici::-moz-range-progress { height:4px; border-radius:999px; background:var(--accent); }
+  .tarus-kaydirici::-webkit-slider-thumb {
+    -webkit-appearance:none; appearance:none; box-sizing:border-box;
+    width:16px; height:16px; margin-top:-6px; border-radius:50%;
+    border:2px solid var(--card); background:var(--accent); box-shadow:var(--elev-1);
+  }
+  .tarus-kaydirici::-moz-range-thumb {
+    box-sizing:border-box; width:16px; height:16px; border-radius:50%;
+    border:2px solid var(--card); background:var(--accent); box-shadow:var(--elev-1);
+  }
+  .tarus-kaydirici:focus-visible { outline:none; }
+  .tarus-kaydirici:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .tarus-kaydirici:focus-visible::-moz-range-thumb { box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .tarus-kaydirici:disabled { cursor:not-allowed; opacity:.5; }
 
-.hub-logo-badge {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 15px;
-  flex-shrink: 0;
-}
-
-.hub-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: left;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.nav-item:hover {
-  background: var(--bg-card-hover);
-  color: var(--text-strong);
-}
-
-.nav-item.active {
-  background: var(--accent-soft);
-  border-color: var(--border-strong);
-  color: var(--text-strong);
-}
-
-.nav-item-left {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.hub-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-
-.hub-topbar {
-  height: 44px;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--border-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  -webkit-app-region: drag;
-}
-
-.hub-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  -webkit-app-region: no-drag;
-}
-
-.hub-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px 24px 28px;
-}
-
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 9px;
-  padding: 14px 16px;
-}
-
-.grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.btn {
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font-size: 12.5px;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.btn:hover {
-  background: var(--bg-card-hover);
-  color: var(--text-strong);
-}
-
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.btn-primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  color: #fff;
-}
-
-.btn-sm {
-  height: 27px;
-  padding: 0 10px;
-  font-size: 12px;
-}
-
-.icon-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.icon-btn:hover {
-  background: var(--bg-card-hover);
-  color: var(--text-strong);
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  background: var(--accent-soft);
-  color: var(--link-blue);
-  border: 1px solid var(--border-strong);
-}
-
-.badge-muted {
-  background: var(--bg-input);
-  color: var(--text-muted);
-  border-color: var(--border-subtle);
-}
-
-.badge-success {
-  background: rgba(52, 211, 153, 0.14);
-  color: var(--success);
-  border-color: rgba(52, 211, 153, 0.35);
-}
-
-.switch {
-  position: relative;
-  width: 38px;
-  height: 20px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-input);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 140ms ease, border-color 140ms ease;
-}
-
-.switch.on {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.switch-knob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 140ms ease;
-}
-
-.switch.on .switch-knob {
-  transform: translateX(18px);
-}
-
-input[type="range"].tarus-range {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--slider-track);
-  outline: none;
-  cursor: pointer;
-}
-
-input[type="range"].tarus-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-  cursor: pointer;
-}
-
-input[type="range"].tarus-range.temp-range {
-  background: linear-gradient(90deg, #ea580c 0%, #fbbf24 30%, #f8fafc 50%, #93c5fd 75%, #3b82f6 100%);
-}
-
-select.tarus-select {
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-input);
-  color: var(--text-primary);
-  font-size: 12.5px;
-  outline: none;
-}
-
-/* Quick Flyout Shell (Bottom-Right Compact Panel) */
-.flyout-shell {
-  width: 100%;
-  height: 100%;
-  background: var(--bg-window);
-  border: 1px solid var(--border-strong);
-  border-radius: 11px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow-y: auto;
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 3px;
+  .tarus-renk {
+    appearance:none; -webkit-appearance:none; box-sizing:border-box; flex:0 0 auto;
+    width:38px; height:38px; margin:0; padding:6px; cursor:pointer;
+    border:1px solid var(--bdr-2); border-radius:var(--r-sm, 8px); background:var(--input-bg);
+    transition:border-color var(--t-fast, 150ms ease);
+  }
+  .tarus-renk:hover:not(:disabled) { border-color:var(--bdr-3); }
+  .tarus-renk:focus-visible { outline:none; border-color:color-mix(in srgb, var(--accent) 60%, transparent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  .tarus-renk::-webkit-color-swatch-wrapper { padding:0; }
+  .tarus-renk::-webkit-color-swatch { border:1px solid var(--bdr-3); border-radius:5px; }
+  .tarus-renk::-moz-color-swatch { border:1px solid var(--bdr-3); border-radius:5px; }
+  .tarus-renk:disabled { cursor:not-allowed; opacity:.5; }
 }

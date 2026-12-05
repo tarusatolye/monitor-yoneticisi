@@ -1,0 +1,137 @@
+/* ════════════════════════════════════════════════════════════════════
+   tarus-atomik.css — Pusula atomik ölçeği, katmanlı (ozluk/tarus-kabuk, 2026-10-03)
+
+   Kaynak: Pusula `Frontend/index.html` satır içi <style> bloğunun atomik
+   kısmı (yazı / padding / gap / space-y / margin sınıfları, harf aralığı ve
+   marka kuralı). Model ve Çizge bu bloğu `styles/pusula-atomik.css` olarak
+   katmansız ve `!important`'lı kopyalamıştı; bu dosya onun yerine geçer.
+   Uygulamalar `styles/tarus-atomik.css` olarak birebir kopyalar ve
+   `index.css`'te `tailwind.css`'ten SONRA içe aktarır.
+
+   Neden katmanlı (STANDARTLAR §17b): katmansız kural her katmanlı
+   kuralı yener. Pusula bloğundaki sınıflar `!important` ile, Tailwind'in
+   aynı adlı ve aynı değerli yardımcılarını (`p-xs`, `gap-s`…) ezerek
+   çalışıyordu. Burada:
+   - Yardımcı sınıflar `@layer utilities` içinde ve `!important`'sız. Çift
+     sınıf seçici (`.p-xs.p-xs`, özgüllük 0,2,0) ve Tailwind çıktısından sonra
+     gelmesi, Pusula'daki `!important`'ın yaptığını yapar: aynı öğedeki
+     Tailwind sınıfını ve `first:`/`hover:`/`md:` varyantını yener. Katmansız
+     kabuk kuralları (dialog form ritmi, `tarus-bilesen.css` sonu) eskisi gibi
+     bunlara üstün gelir; katmanlı `!important` yazılsaydı o kuralları
+     ezerdi (dialog etiketleri 12 px yerine `text-nano`, `.grid.gap-s` satır
+     aralığı 12 px yerine 8 px).
+   - Genel kurallar (harf aralığı sıfır, `uppercase` kapalı, marka küçük harf)
+     `@layer base` içinde `!important` ile: değerleri her yerde aynı, çakışan
+     katmansız kurallar da aynı değeri yazıyor.
+
+   Değerler Pusula'daki gibi; Tailwind temasından ayrılanlar bilerek burada:
+   `text-nano` 10 px (tailwind.css teması 9 px; Pusula'da da 10 px görünür),
+   `text-lg` 20 px (Tailwind 18 px), `rounded-xs` 6 px (Tailwind 2 px),
+   `rounded-m` 8 px, `rounded-l` = `--radius`. `space-y-*` Tailwind'in alt
+   boşluğuna ek olarak üst boşluk verir (Pusula davranışı).
+
+   Taşınmayanlar (Model ve Çizge'de kullanılmıyordu): `--p-*`, `--fs-*`,
+   `--f-*`, `--sh-*` değişkenleri, `mt-tarus`, `mb-tarus`, `scrollbar-hide`.
+   `rounded-tarus` köşesi `tailwind.css`'te; girdilerde 8 px kuralı
+   `tarus-bilesen.css`'te.
+   ════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+  :root {
+    /* Gap ölçeği: tarus-bilesen.css bunları `var(--gap-xs, 6px)` diye okur. */
+    --gap-xs:  6px;
+    --gap-sm:  8px;
+    --gap-md: 12px;
+    --gap-lg: 16px;
+    --gap-xl: 24px;
+
+    /* Geçişler (tarus.md §13): tarus-bilesen.css `var(--t-fast, …)` diye okur. */
+    --t-fast:   150ms ease;
+    --t-normal: 250ms cubic-bezier(.25,1,.5,1);
+    --t-slow:   500ms cubic-bezier(.22,1,.36,1);
+  }
+
+  /* Harf aralığı her yerde sıfır; büyük harf ve geniş aralık kapalı (Pusula). */
+  * { letter-spacing: 0 !important; }
+  .uppercase, .tracking-widest { text-transform: none !important; }
+  /* Marka kuralı: "tarus" her zaman küçük harf. */
+  .tarus-brand { text-transform: lowercase !important; font-variant: normal !important; }
+}
+
+@layer utilities {
+  /* Yazı boyutu */
+  .text-nano.text-nano { font-size: 10px; }
+  .text-tiny.text-tiny { font-size: 10px; }
+  .text-xs.text-xs     { font-size: 12px; }
+  .text-sm.text-sm     { font-size: 14px; }
+  .text-lg.text-lg     { font-size: 20px; }
+
+  /* Köşe */
+  .rounded-xs.rounded-xs { border-radius: 6px; }
+  .rounded-m.rounded-m   { border-radius: 8px; }
+  .rounded-l.rounded-l   { border-radius: var(--radius); }
+  .rounded-tarus.rounded-tarus { border-radius: var(--radius); }
+
+  /* Padding */
+  .p-xs.p-xs   { padding: 6px; }
+  .px-xs.px-xs { padding-left: 6px; padding-right: 6px; }
+  .py-xs.py-xs { padding-top: 6px; padding-bottom: 6px; }
+  .pt-xs.pt-xs { padding-top: 6px; }
+  .pb-xs.pb-xs { padding-bottom: 6px; }
+  .pl-xs.pl-xs { padding-left: 6px; }
+  .pr-xs.pr-xs { padding-right: 6px; }
+  .p-s.p-s     { padding: 8px; }
+  .px-s.px-s   { padding-left: 8px; padding-right: 8px; }
+  .py-s.py-s   { padding-top: 8px; padding-bottom: 8px; }
+  .pt-s.pt-s   { padding-top: 8px; }
+  .pb-s.pb-s   { padding-bottom: 8px; }
+  .pl-s.pl-s   { padding-left: 8px; }
+  .pr-s.pr-s   { padding-right: 8px; }
+  .p-m.p-m     { padding: 12px; }
+  .px-m.px-m   { padding-left: 12px; padding-right: 12px; }
+  .py-m.py-m   { padding-top: 12px; padding-bottom: 12px; }
+  .pt-m.pt-m   { padding-top: 12px; }
+  .pb-m.pb-m   { padding-bottom: 12px; }
+  .pl-m.pl-m   { padding-left: 12px; }
+  .pr-m.pr-m   { padding-right: 12px; }
+  .p-l.p-l     { padding: 16px; }
+  .px-l.px-l   { padding-left: 16px; padding-right: 16px; }
+  .py-l.py-l   { padding-top: 16px; padding-bottom: 16px; }
+  .pt-l.pt-l   { padding-top: 16px; }
+  .pb-l.pb-l   { padding-bottom: 16px; }
+  .pl-l.pl-l   { padding-left: 16px; }
+  .pr-l.pr-l   { padding-right: 16px; }
+  .p-xl.p-xl   { padding: 24px; }
+  .px-xl.px-xl { padding-left: 24px; padding-right: 24px; }
+  .py-xl.py-xl { padding-top: 24px; padding-bottom: 24px; }
+  .pt-xl.pt-xl { padding-top: 24px; }
+  .pb-xl.pb-xl { padding-bottom: 24px; }
+  .pl-xl.pl-xl { padding-left: 24px; }
+  .pr-xl.pr-xl { padding-right: 24px; }
+
+  /* Gap */
+  .gap-xs.gap-xs { gap: 6px; }
+  .gap-s.gap-s   { gap: 8px; }
+  .gap-m.gap-m   { gap: 12px; }
+  .gap-l.gap-l   { gap: 16px; }
+  .gap-xl.gap-xl { gap: 24px; }
+
+  /* Space-Y (Pusula sırası korunur: aşağıdaki mt-* çocuğun kendi sınıfı olarak bunu yener) */
+  .space-y-xs.space-y-xs > * + * { margin-top: 6px; }
+  .space-y-s.space-y-s   > * + * { margin-top: 8px; }
+  .space-y-m.space-y-m   > * + * { margin-top: 12px; }
+  .space-y-l.space-y-l   > * + * { margin-top: 16px; }
+  .space-y-xl.space-y-xl > * + * { margin-top: 24px; }
+
+  /* Margin */
+  .mb-xs.mb-xs { margin-bottom: 6px; }
+  .mb-s.mb-s   { margin-bottom: 8px; }
+  .mb-m.mb-m   { margin-bottom: 12px; }
+  .mb-l.mb-l   { margin-bottom: 16px; }
+  .mb-xl.mb-xl { margin-bottom: 24px; }
+  .mt-xs.mt-xs { margin-top: 6px; }
+  .mt-s.mt-s   { margin-top: 8px; }
+  .mt-m.mt-m   { margin-top: 12px; }
+  .mt-l.mt-l   { margin-top: 16px; }
+  .mt-xl.mt-xl { margin-top: 24px; }
+}

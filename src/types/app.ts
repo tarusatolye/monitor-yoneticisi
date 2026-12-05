@@ -1,5 +1,5 @@
 export type LanguageId = "tr" | "en";
-export type ThemeId = "system" | "dark" | "light" | "emerald" | "amethyst" | "amber" | "rose" | "ocean" | "cyber" | "coffee";
+export type ThemeId = "system" | "karanlik" | "modern" | "sage" | "ocean" | "forest" | "sunset" | "violet" | "sand";
 export type ControlMode = "ddc" | "builtin" | "software";
 
 export const ALL = "__ALL__";
@@ -69,6 +69,8 @@ export interface Settings {
   language: LanguageId;
   theme: ThemeId;
   startAtLogin: boolean;
+  autoUpdateCheck: boolean;
+  lastUpdateCheck: number;
 }
 
 export interface Config {

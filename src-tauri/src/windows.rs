@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::Devices::Display::{
     DestroyPhysicalMonitor, GetMonitorBrightness, GetNumberOfPhysicalMonitorsFromHMONITOR,
-    GetPhysicalMonitorsFromHMONITOR, GetVCPFeatureAndVCPFeatureReply, SetMonitorBrightness, SetVCPFeature,
+    CapabilitiesRequestAndCapabilitiesReply, GetCapabilitiesStringLength, GetPhysicalMonitorsFromHMONITOR, GetVCPFeatureAndVCPFeatureReply, SetMonitorBrightness, SetVCPFeature,
     PHYSICAL_MONITOR,
 };
 use windows::Win32::Foundation::{BOOL, CloseHandle, HANDLE, LPARAM, RECT};
@@ -296,6 +296,27 @@ pub fn signature() -> String {
     v.join("|")
 }
 
+/// DDC/CI yetenek dizgesi (dxva2). Salt okunur.
+pub fn ddc_capabilities(n: &Native) -> Option<String> {
+    let h = *n.physical.lock().unwrap();
+    if h == 0 {
+        return None;
+    }
+    let handle = HANDLE(h as *mut c_void);
+    for _ in 0..3 {
+        let mut len = 0u32;
+        if unsafe { GetCapabilitiesStringLength(handle, &mut len) } != 0 && len > 1 {
+            let mut buf = vec![0u8; len as usize];
+            if unsafe { CapabilitiesRequestAndCapabilitiesReply(handle, &mut buf) } != 0 {
+                let end = buf.iter().position(|b| *b == 0).unwrap_or(buf.len());
+                return Some(String::from_utf8_lossy(&buf[..end]).to_string());
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    None
+}
+
 pub fn ddc_get(n: &Native, vcp: u8) -> Option<(i32, i32)> {
     let h = *n.physical.lock().unwrap();
     if h == 0 {
@@ -433,7 +454,7 @@ pub fn taskbar_is_light() -> bool {
 /// Girişte başlat: HKCU\...\Run
 pub fn set_login_item(enabled: bool) {
     let sub = wide("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-    let name = wide("ParlaklikYoneticisi");
+    let name = wide("MonitorYoneticisi");
     let mut hkey = HKEY::default();
     unsafe {
         if RegOpenKeyExW(HKEY_CURRENT_USER, PCWSTR(sub.as_ptr()), 0, KEY_SET_VALUE, &mut hkey).is_err() {
