@@ -185,10 +185,10 @@ fn open_settings(app: AppHandle) {
     show_settings(&app);
 }
 
-/// Hakkında bağlantıları için varsayılan tarayıcıyı açar; yalnız https://github.com/tarusatolye ve tarus.tr.
+/// Hakkında bağlantıları için varsayılan tarayıcıyı açar; yalnız https://github.com/ ve tarus.tr.
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
-    let ok = url.starts_with("https://github.com/tarusatolye/") || url == "https://tarus.tr" || url.starts_with("https://tarus.tr/");
+    let ok = url.starts_with("https://github.com/") || url == "https://tarus.tr" || url.starts_with("https://tarus.tr/");
     if !ok {
         return Err("url-not-allowed".into());
     }

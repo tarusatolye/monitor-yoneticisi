@@ -58,7 +58,7 @@ export const AyarlarSayfasi: FC<AyarlarSayfasiProps> = ({ dil, uygulama, simge, 
         <div className="tarus-ayar-marka">
           <div className="tarus-ayar-marka-simge">{simge}</div>
           <div className="tarus-ayar-marka-metin">
-            tarus {uygulama}
+            {uygulama}
             <small>{sade(surum)}</small>
           </div>
         </div>

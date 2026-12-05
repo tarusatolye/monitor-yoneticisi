@@ -25,6 +25,16 @@ const KNOWN_INPUTS: Array<[number, string]> = [
 
 const REPO = "https://github.com/tarusatolye/monitor-yoneticisi";
 
+const UCUNCU_TARAF = [
+  { ad: "Tauri", lisans: "Apache-2.0 / MIT", url: "https://github.com/tauri-apps/tauri" },
+  { ad: "React", lisans: "MIT", url: "https://github.com/facebook/react" },
+  { ad: "lucide-react", lisans: "ISC", url: "https://github.com/lucide-icons/lucide" },
+  { ad: "Tailwind CSS", lisans: "MIT", url: "https://github.com/tailwindlabs/tailwindcss" },
+  { ad: "serde / serde_json (Rust)", lisans: "MIT / Apache-2.0", url: "https://github.com/serde-rs/serde" },
+  { ad: "libc / core-foundation-sys (Rust)", lisans: "MIT / Apache-2.0", url: "https://github.com/rust-lang/libc" },
+  { ad: "windows-rs (Rust)", lisans: "MIT / Apache-2.0", url: "https://github.com/microsoft/windows-rs" }
+];
+
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
 type Lang = "tr" | "en";
@@ -96,6 +106,7 @@ export const SettingsView: React.FC<Props> = ({ config, reload }) => {
           aciklama={t(lang, "aboutDesc")}
           depoUrl={REPO}
           sozlesmeUrl={`${REPO}/blob/main/KULLANIM-SOZLESMESI.md`}
+          ucuncuTaraf={UCUNCU_TARAF}
           onBaglanti={(u) => void openUrl(u)}
           guncelleme={
             <GuncellemeKarti

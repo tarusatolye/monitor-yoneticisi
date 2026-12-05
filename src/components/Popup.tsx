@@ -72,7 +72,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
       {displays.length > 0 && (
         <div className="pop-row pop-all">
           <div className="pop-row-head">
-            <span className="pop-title"><Sun size={14} /> {t(lang, "allDisplays")}</span>
+            <span className="pop-title"><Sun size={16} strokeWidth={2} /> {t(lang, "allDisplays")}</span>
             <span className="pop-value">{avg}%</span>
           </div>
           <input
@@ -113,7 +113,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
                 onClick={() => setOpen((o) => ({ ...o, [d.id]: !expanded }))}
                 aria-expanded={expanded}
               >
-                {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                {expanded ? <ChevronUp size={16} strokeWidth={2} /> : <ChevronDown size={16} strokeWidth={2} />}
                 <span>{t(lang, "details")}</span>
               </button>
             )}
@@ -158,7 +158,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
                   type="button" className="tarus-button tarus-button-secondary is-kucuk pop-reset"
                   onClick={() => void resetDisplay(d.id).then(setDisplays)}
                 >
-                  <RotateCcw size={12} /> {t(lang, "reset")}
+                  <RotateCcw size={16} strokeWidth={2} /> {t(lang, "reset")}
                 </button>
               </div>
             )}
@@ -176,7 +176,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
         <div className="pop-modes-head">
           <span>{t(lang, "modes")}</span>
           <button type="button" className="tarus-icon-button" title={t(lang, "settings")} onClick={() => void openSettings()}>
-            <Settings size={14} />
+            <Settings size={16} strokeWidth={2} />
           </button>
         </div>
         <div className="pop-mode-grid">

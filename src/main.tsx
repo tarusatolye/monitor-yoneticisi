@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { App } from "./App";
+import "./styles/tw.css";
 import "./styles/tarus-taban.css";
 import "./styles/tarus.css";
 import "./styles/tarus-bilesen.css";
