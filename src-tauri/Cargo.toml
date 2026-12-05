@@ -40,3 +40,10 @@ windows = { version = "0.58", features = [
   "Win32_System_Console",
   "Win32_System_SystemInformation"
 ] }
+
+[profile.release]
+lto = true
+opt-level = "s"
+strip = true
+codegen-units = 1
+panic = "abort"
