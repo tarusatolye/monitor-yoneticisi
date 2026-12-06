@@ -6,7 +6,7 @@ import {
 } from "../api/tauri";
 import { presetLabel, t, tv } from "../i18n";
 import type { Config, DisplayInfo } from "../types/app";
-import { BosDurum, Dugme, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
+import { BosDurum, Dugme, SecimIzgarasi, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
 
 const dolu = (v: number, min: number, max: number): React.CSSProperties =>
   ({ "--kaydirici-dolu": `${((v - min) / (max - min)) * 100}%` }) as React.CSSProperties;
@@ -145,17 +145,11 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
                 {d.inputs.length > 0 && (
                   <div className="pop-field">
                     <span>{t(lang, "input")}</span>
-                    <div className="pop-chips">
-                      {d.inputs.map((i) => (
-                        <button
-                          key={i.code} type="button"
-                          className={`chip ${d.inputCode === i.code ? "active" : ""}`}
-                          onClick={() => { patch(d.id, { inputCode: i.code }); void setInput(d.id, i.code); }}
-                        >
-                          {i.name}
-                        </button>
-                      ))}
-                    </div>
+                    <SecimIzgarasi
+                      etiket={t(lang, "input")} sutun={2} deger={d.inputCode}
+                      secenekler={d.inputs.map((i) => ({ deger: i.code, etiket: i.name }))}
+                      onSec={(code) => { patch(d.id, { inputCode: code }); void setInput(d.id, code); }}
+                    />
                   </div>
                 )}
                 {d.mode === "software" && !d.builtin && <div className="pop-note">{t(lang, "noDdc")}</div>}
@@ -174,13 +168,11 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
 
       <div className="pop-modes">
         <div className="pop-modes-head"><span>{t(lang, "modes")}</span></div>
-        <div className="pop-mode-grid">
-          {config.presets.map((p) => (
-            <button key={p.id} type="button" className="tarus-button tarus-button-secondary" onClick={() => void applyPreset(p.id).then(setDisplays)}>
-              {presetLabel(lang, p)}
-            </button>
-          ))}
-        </div>
+        <SecimIzgarasi
+          etiket={t(lang, "modes")} sutun={2}
+          secenekler={config.presets.map((p) => ({ deger: p.id, etiket: presetLabel(lang, p) }))}
+          onSec={(id) => void applyPreset(id).then(setDisplays)}
+        />
       </div>
       </UygulamaKabugu>
     </div>

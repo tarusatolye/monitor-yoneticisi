@@ -16,3 +16,4 @@ export { at, sade, AYAR_TR, AYAR_EN, type AyarDili, type AyarAnahtari } from './
 export { UygulamaKabugu, type UygulamaKabuguProps, type KabukKipi } from './UygulamaKabugu';
 export { BosDurum, type BosDurumProps } from './BosDurum';
 export { platformSinifi, type PlatformTuru } from './platform';
+export { SecimIzgarasi, type SecimIzgarasiProps, type SecimIzgaraSecenegi } from './SecimIzgarasi';

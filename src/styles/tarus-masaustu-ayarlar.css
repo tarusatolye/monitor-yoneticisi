@@ -297,3 +297,24 @@ html.platform-win .tarus-kabuk.is-sistem {
 html.platform-win .tarus-kabuk.is-sistem :is(.tarus-ayar-dugme, .tarus-yan-oge) { border-radius: var(--r-xs); }
 /* macOS: köşe 10 (--r-md) */
 html.platform-mac .tarus-kabuk.is-sistem { border-radius: var(--r-md); }
+
+/* ================= SecimIzgarasi: seçenek grupları için tek desen =================
+   Eşit genişlik/yükseklik, köşe --r-sm, etiket --fs-sm/500, uzun etiket iki satıra sığar (kırpılmaz).
+   Aktif: vurgu dolgusu (tonlu) + vurgu çerçevesi + --text (her temada AA); is-sistem'de --accent = AccentColor. */
+.tarus-secim-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.tarus-secim-izgara.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tarus-secim-hucre {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: var(--ayar-denetim-h, var(--sp-8)); padding: var(--sp-1) var(--sp-2);
+  border: var(--ayar-cizgi, var(--pm-cizgi, 1px)) solid var(--bdr-2); border-radius: var(--r-sm);
+  background: var(--ovl-3); color: var(--text); cursor: pointer;
+  font-family: inherit; font-size: var(--fs-sm); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.tarus-secim-hucre:hover:not(:disabled) { background: var(--ovl-4); }
+.tarus-secim-hucre.is-aktif,
+.tarus-secim-hucre.is-aktif:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 22%, var(--card)); border-color: var(--accent); font-weight: 600;
+}
+.tarus-secim-hucre:disabled { cursor: not-allowed; opacity: 0.5; }
+.tarus-secim-hucre:focus-visible { outline: calc(var(--sp-1) / 2) solid var(--accent); outline-offset: calc(var(--sp-1) / 2); }
