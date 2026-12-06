@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Açılır pencere ve Ayarlar penceresi: çekirdek + güncelleyici + yeniden başlatma",
-  "windows": ["main", "settings"],
+  "windows": ["main", "pencere"],
   "permissions": [
     "core:default",
     "updater:default",

@@ -26,8 +26,8 @@
         "shadow": true
       },
       {
-        "label": "settings",
-        "title": "Monitör Yöneticisi — Ayarlar",
+        "label": "pencere",
+        "title": "Monitör Yöneticisi",
         "width": 780,
         "height": 600,
         "minWidth": 680,

@@ -83,6 +83,10 @@ export const resizePopup = (height: number) => isTauriRuntime() ? invoke<void>("
 export const openUrl = (url: string) => isTauriRuntime() ? invoke<void>("open_url", { url }) : Promise.resolve(void window.open(url, "_blank", "noopener"));
 export const openSettings = () => isTauriRuntime() ? invoke<void>("open_settings") : Promise.resolve();
 
+export async function onEventPayload<T>(name: string, cb: (payload: T) => void): Promise<UnlistenFn> {
+  if (!isTauriRuntime()) return () => {};
+  return listen<T>(name, (e) => cb(e.payload));
+}
 export async function onEvent(name: string, cb: () => void): Promise<UnlistenFn> {
   if (!isTauriRuntime()) return () => {};
   return listen(name, cb);

@@ -23,7 +23,7 @@ function resolveTheme(theme: ThemeId | string): string {
 
 function windowLabel(): string {
   if (isTauriRuntime()) return getCurrentWindow().label;
-  return new URLSearchParams(window.location.search).get("view") === "settings" ? "settings" : "main";
+  return new URLSearchParams(window.location.search).get("view") === "settings" ? "pencere" : "main";
 }
 
 export const App: React.FC = () => {
@@ -81,7 +81,7 @@ export const App: React.FC = () => {
   }, [label, auto]);
 
   if (!config) return null;
-  return label === "settings" ? (
+  return label === "pencere" ? (
     <SettingsView config={config} reload={load} />
   ) : (
     <Popup config={config} newVersion={newVersion} />

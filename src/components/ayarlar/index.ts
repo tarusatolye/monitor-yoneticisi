@@ -9,6 +9,8 @@ export { SEKME_SIMGELERI, AYAR_IKON_BOYUTU, AYAR_IKON_CIZGI, sekmeSimgesi, type 
 export { TemaBolumu, AYAR_TEMALARI, type AyarTemaId, type TemaBolumuProps } from './TemaBolumu';
 export { GenelBolumu, type GenelBolumuProps } from './GenelBolumu';
 export { GuncellemeKarti, type GuncellemeDurumu, type GuncellemeKartiProps } from './GuncellemeKarti';
+export { HakkindaSayfasi } from './HakkindaSayfasi';
+export { YanMenu, YAN_AYARLAR, YAN_HAKKINDA, type YanMenuProps, type YanOge } from './YanMenu';
 export { HakkindaBolumu, type HakkindaBolumuProps, type UcuncuTaraf } from './HakkindaBolumu';
 export { at, sade, AYAR_TR, AYAR_EN, type AyarDili, type AyarAnahtari } from './ayarlar.i18n';
 export { UygulamaKabugu, type UygulamaKabuguProps, type KabukKipi } from './UygulamaKabugu';

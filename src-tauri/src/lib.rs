@@ -182,7 +182,7 @@ fn resize_popup(app: AppHandle, height: f64) {
 
 #[tauri::command]
 fn open_settings(app: AppHandle) {
-    show_settings(&app);
+    show_window(&app, Some("ayarlar"));
 }
 
 /// Hakkında bağlantıları için varsayılan tarayıcıyı açar; yalnız https://github.com/ ve tarus.tr.
@@ -270,14 +270,23 @@ fn toggle_popup(app: &AppHandle) {
     }
 }
 
-fn show_settings(app: &AppHandle) {
+/// Ana pencereyi (Ekranlar, Ayarlar, Hakkında…) açar/öne getirir; açılır pencere kapanır.
+/// macOS'ta pencere açıkken Dock simgesi görünür (Regular); kapanınca tepsi uygulamasına döner (Accessory).
+fn show_window(app: &AppHandle, page: Option<&str>) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.hide();
     }
-    if let Some(w) = app.get_webview_window("settings") {
+    #[cfg(target_os = "macos")]
+    {
+        let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+    }
+    if let Some(w) = app.get_webview_window("pencere") {
         let _ = w.unminimize();
         let _ = w.show();
         let _ = w.set_focus();
+        if let Some(p) = page {
+            let _ = w.emit("navigate", p.to_string());
+        }
     }
 }
 
@@ -328,7 +337,7 @@ pub fn run() {
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            show_popup(app);
+            show_window(app, None);
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -356,8 +365,8 @@ pub fn run() {
                 tray = tray.icon(icon.clone());
             }
             tray.on_menu_event(|app, event| match event.id.as_ref() {
-                "open" => show_popup(app),
-                "settings" => show_settings(app),
+                "open" => show_window(app, None),
+                "settings" => show_window(app, Some("ayarlar")),
                 "quit" => app.exit(0),
                 _ => {}
             })
@@ -396,9 +405,14 @@ pub fn run() {
                 let _ = window.hide();
                 *window.app_handle().state::<AppState>().last_hidden.lock().unwrap() = Some(Instant::now());
             }
-            tauri::WindowEvent::CloseRequested { api, .. } if window.label() == "settings" => {
+            tauri::WindowEvent::CloseRequested { api, .. } if window.label() == "pencere" => {
+                // Kapatınca uygulama tepside kalır; Dock simgesi kalkar.
                 api.prevent_close();
                 let _ = window.hide();
+                #[cfg(target_os = "macos")]
+                {
+                    let _ = window.app_handle().set_activation_policy(tauri::ActivationPolicy::Accessory);
+                }
             }
             _ => {}
         })
@@ -428,6 +442,12 @@ pub fn run() {
         .expect("error while building monitor-yoneticisi");
 
     app.run(|handle, event| {
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = event {
+            // Dock simgesine tıklama: ana pencere
+            show_window(handle, None);
+            return;
+        }
         if let tauri::RunEvent::Exit = event {
             if let Some(st) = handle.try_state::<AppState>() {
                 if let Ok(m) = st.mgr.lock() {

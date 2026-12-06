@@ -44,6 +44,8 @@ export const AYAR_TR = {
   ucuncuTaraf: 'Üçüncü Taraf Yazılımlar',
   ayarDosyasi: 'Ayar Dosyası',
   ayarlarBolumu: 'Ayarlar Bölümü',
+  menuAyarlar: 'Ayarlar',
+  anaMenu: 'Ana Menü',
 } as const;
 
 export type AyarAnahtari = keyof typeof AYAR_TR;
@@ -89,6 +91,8 @@ export const AYAR_EN: Record<AyarAnahtari, string> = {
   ucuncuTaraf: 'Third-Party Software',
   ayarDosyasi: 'Settings File',
   ayarlarBolumu: 'Settings Section',
+  menuAyarlar: 'Settings',
+  anaMenu: 'Main Menu',
 };
 
 /** Kit metni. `{v}` yer tutucusu `v` ile doldurulur. */

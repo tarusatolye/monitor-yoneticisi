@@ -9,13 +9,13 @@
    `--accent` bu renge bağlanır; ana pencere ve Ayarlar aynı vurguyu görür. Token yoksa temanın `--accent`'i kalır.
    (`--kabuk-vurgu` :root'ta çözülür; `--accent`'i kendine bağlamak döngü olurdu, bu yüzden ara değişken.) */
 :root { --kabuk-vurgu: var(--uygulama-renk, var(--accent)); --kabuk-vurgu-acik: color-mix(in srgb, var(--kabuk-vurgu) 70%, white); }
-.tarus-kabuk, .tarus-ayar-sayfa { --accent: var(--kabuk-vurgu); --accent-lt: var(--kabuk-vurgu-acik); --action-primary: var(--kabuk-vurgu); }
+.tarus-kabuk, .tarus-ayar-sayfa, .tarus-ayar-alan { --accent: var(--kabuk-vurgu); --accent-lt: var(--kabuk-vurgu-acik); --action-primary: var(--kabuk-vurgu); }
 
-.tarus-ayar-sayfa {
+/* Ölçü değişkenleri: Ayarlar sayfası, Hakkında sayfası (.tarus-ayar-alan) ve ana pencere kabuğu aynı ölçüyü kullanır. */
+.tarus-ayar-sayfa, .tarus-ayar-alan, .tarus-kabuk {
   --ayar-cizgi: calc(var(--sp-1) / 4);               /* 1 */
-  --ayar-yan-genislik: calc(var(--sp-8) * 6);        /* 192 */
   --ayar-kolon-azami: calc(var(--sp-8) * 20);        /* 640 */
-  --ayar-denetim-h: var(--sp-8);                     /* 32: düğme, seçim, simge düğmesi */
+  --ayar-denetim-h: var(--sp-8);                     /* 32: düğme, seçim, simge düğmesi, sekme, menü öğesi */
   --ayar-denetim-genislik: calc(var(--sp-8) * 6);    /* 192: seçim denetimi */
   --ayar-ikon: var(--sp-4);                          /* 16: tek ikon boyutu */
   --ayar-anahtar-en: calc(var(--sp-8) + var(--sp-1)); /* 36 */
@@ -23,27 +23,20 @@
   --ayar-topuz: var(--sp-4);                         /* 16 */
   --ayar-topuz-pay: calc(var(--sp-1) / 2);           /* 2 */
   --ayar-satir-h: calc(var(--sp-8) + var(--sp-4));   /* 48: en düşük satır yüksekliği */
-  --ayar-marka-simge: calc(var(--sp-8) + var(--sp-1)); /* 36 */
   --ayar-kimlik-simge: calc(var(--sp-8) * 2);        /* 64 */
-
-  display: flex; height: 100vh; background: var(--bg); color: var(--text);
-  font-size: var(--fs-md); box-sizing: border-box;
 }
-.tarus-ayar-sayfa *, .tarus-ayar-sayfa *::before, .tarus-ayar-sayfa *::after { box-sizing: border-box; }
-.tarus-ayar-sayfa svg { width: var(--ayar-ikon); height: var(--ayar-ikon); flex-shrink: 0; }
-.tarus-ayar-sayfa button { font-family: inherit; }
+.tarus-ayar-sayfa { display: flex; flex-direction: column; gap: var(--sp-4); min-height: 100%; color: var(--text); font-size: var(--fs-md); }
+.tarus-ayar-alan { color: var(--text); font-size: var(--fs-md); }
+.tarus-ayar-sayfa *, .tarus-ayar-sayfa *::before, .tarus-ayar-sayfa *::after,
+.tarus-ayar-alan *, .tarus-ayar-alan *::before, .tarus-ayar-alan *::after { box-sizing: border-box; }
+.tarus-ayar-sayfa svg, .tarus-ayar-alan svg { width: var(--ayar-ikon); height: var(--ayar-ikon); flex-shrink: 0; }
+.tarus-ayar-sayfa button, .tarus-ayar-alan button { font-family: inherit; }
 
-/* ---- Yan çubuk ---- */
-.tarus-ayar-yan {
-  width: var(--ayar-yan-genislik); flex-shrink: 0; display: flex; flex-direction: column; gap: var(--sp-4);
-  padding: var(--sp-4) var(--sp-3); background: var(--card); border-right: var(--ayar-cizgi) solid var(--bdr-1);
+/* ---- Sekme şeridi (Ayarlar sayfasının üstü) ---- */
+.tarus-ayar-sekmeler {
+  display: flex; flex-wrap: wrap; gap: var(--sp-1); padding-bottom: var(--sp-3);
+  border-bottom: var(--ayar-cizgi) solid var(--bdr-1);
 }
-.tarus-ayar-marka { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-2); }
-.tarus-ayar-marka-simge { width: var(--ayar-marka-simge); height: var(--ayar-marka-simge); flex-shrink: 0; }
-.tarus-ayar-marka-simge > img, .tarus-ayar-marka-simge > svg { width: 100%; height: 100%; border-radius: var(--r-marka); }
-.tarus-ayar-marka-metin { min-width: 0; font-weight: 700; font-size: var(--fs-sm); line-height: 1.2; color: var(--text); }
-.tarus-ayar-marka-metin small { display: block; font-weight: 400; font-size: var(--fs-xs); color: var(--muted); }
-.tarus-ayar-sekmeler { display: flex; flex-direction: column; gap: var(--sp-1); }
 .tarus-ayar-sekme {
   display: flex; align-items: center; gap: var(--sp-2); height: var(--ayar-denetim-h); padding: 0 var(--sp-3);
   border: var(--ayar-cizgi) solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--muted);
@@ -54,8 +47,25 @@
 .tarus-ayar-sekme.is-aktif { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--bdr-2); color: var(--text); }
 .tarus-ayar-sekme:focus-visible { outline: calc(var(--sp-1) / 2) solid var(--accent); outline-offset: calc(var(--sp-1) / -2); }
 
+/* ---- Yan menü (YanMenu): özel öğeler, ayırıcı, Ayarlar, Hakkında ---- */
+.tarus-yan-menu { display: flex; flex-direction: column; height: 100%; gap: var(--sp-3); }
+.tarus-yan-menu-ust, .tarus-yan-menu-alt { display: flex; flex-direction: column; gap: var(--sp-1); }
+.tarus-yan-menu-ust { flex: 1; min-height: 0; }
+.tarus-yan-menu-alt { padding-top: var(--sp-3); border-top: var(--ayar-cizgi) solid var(--bdr-1); }
+.tarus-yan-oge {
+  display: flex; align-items: center; gap: var(--sp-2); height: var(--ayar-denetim-h); padding: 0 var(--sp-3);
+  border: var(--ayar-cizgi) solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--muted);
+  font-family: inherit; font-size: var(--fs-md); font-weight: 500; text-align: left; cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.tarus-yan-oge:hover { background: var(--ovl-3); color: var(--text); }
+.tarus-yan-oge.is-aktif { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--bdr-2); color: var(--text); }
+.tarus-yan-oge:focus-visible { outline: calc(var(--sp-1) / 2) solid var(--accent); outline-offset: calc(var(--sp-1) / -2); }
+.tarus-yan-oge-ad { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tarus-yan-oge-sayac { font-size: var(--fs-xs); color: var(--muted); }
+
 /* ---- İçerik ---- */
-.tarus-ayar-icerik { flex: 1; min-width: 0; overflow-y: auto; padding: var(--sp-6); user-select: text; }
+.tarus-ayar-icerik { user-select: text; }
 .tarus-ayar-icerik-kolon { display: flex; flex-direction: column; gap: var(--sp-4); max-width: var(--ayar-kolon-azami); margin: 0 auto; }
 .tarus-ayar-baslik { margin: 0; font-size: var(--fs-xl); font-weight: 700; color: var(--text); }
 

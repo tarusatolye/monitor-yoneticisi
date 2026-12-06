@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { CalendarX, MonitorOff, Play, Plus, Trash2, AppWindow } from "lucide-react";
 import {
-  applyPreset, getAppInfo, getDisplays, openUrl, saveAppRules, saveDisplayProfile, savePresets, saveSchedules, updateSettings
+  applyPreset, getAppInfo, getDisplays, onEventPayload, openUrl, saveAppRules, saveDisplayProfile, savePresets, saveSchedules, updateSettings
 } from "../api/tauri";
 import { presetLabel, t } from "../i18n";
 import { checkForUpdate, downloadAndInstall, restart, type UpdateState } from "../updater";
@@ -10,8 +10,8 @@ import {
   type Preset, type Schedule, type ThemeId
 } from "../types/app";
 import {
-  Anahtar, AyarBolumu, BosDurum, AyarlarSayfasi, AyarSatiri, Dugme, GenelBolumu, GuncellemeKarti, HakkindaBolumu, Secim, SimgeDugmesi,
-  TemaBolumu
+  Anahtar, AyarBolumu, AyarlarSayfasi, AyarSatiri, BosDurum, Dugme, GenelBolumu, GuncellemeKarti, HakkindaSayfasi, Secim,
+  SEKME_SIMGELERI, SimgeDugmesi, TemaBolumu, UygulamaKabugu, YanMenu, YAN_AYARLAR, YAN_HAKKINDA, type YanOge
 } from "./ayarlar";
 
 const LEGACY_THEMES: Record<string, ThemeId> = {
@@ -53,6 +53,14 @@ export const SettingsView: React.FC<Props> = ({ config, reload }) => {
   const save = (next: typeof s) => void updateSettings(next).then(reload);
   const refresh = () => { void getDisplays().then(setDisplays); void getAppInfo().then(setInfo); };
   useEffect(refresh, []);
+  const [sayfa, setSayfa] = useState<string>("ekranlar");
+  const git = (id: string) => { setSayfa(id); refresh(); };
+  // Rust (popup dişlisi, tepsi «Ayarlar…», dock) belirli sayfayı açtırabilir.
+  useEffect(() => {
+    let un: (() => void) | undefined;
+    void onEventPayload<string>("navigate", (id) => { if (typeof id === "string") git(id); }).then((u) => (un = u));
+    return () => un?.();
+  }, []);
 
   const runUpdate = async () => {
     setUpdate({ kind: "checking" });
@@ -73,32 +81,38 @@ export const SettingsView: React.FC<Props> = ({ config, reload }) => {
   const simge = <img src="/logo.png" alt="" />;
   const surum = info?.version ?? "";
 
+  const sayfaBasligi = (id: string) => t(lang, id === "ekranlar" ? "tabDisplays" : id === "modlar" ? "tabModes" : id === "zamanlama" ? "tabSchedules" : "tabRules");
+  const ogeler: YanOge[] = [
+    { id: "ekranlar", ad: t(lang, "tabDisplays"), simge: SEKME_SIMGELERI.ekranlar },
+    { id: "modlar", ad: t(lang, "tabModes"), simge: SEKME_SIMGELERI.modlar },
+    { id: "zamanlama", ad: t(lang, "tabSchedules"), simge: SEKME_SIMGELERI.zamanlama },
+    { id: "kurallar", ad: t(lang, "tabRules"), simge: SEKME_SIMGELERI.kurallar }
+  ];
+
   return (
-    <AyarlarSayfasi
-      dil={lang}
+    <UygulamaKabugu
       uygulama={app}
       simge={simge}
-      surum={surum}
-      onSekme={refresh}
-      tema={<TemaBolumu dil={lang} tema={LEGACY_THEMES[s.theme] ?? s.theme} onDegis={(th) => save({ ...s, theme: th })} />}
-      genel={
-        <GenelBolumu
+      yan={<YanMenu dil={lang} ogeler={ogeler} aktif={sayfa} onSec={git} />}
+    >
+      {sayfa === YAN_AYARLAR && (
+        <AyarlarSayfasi
           dil={lang}
-          onDil={(l) => save({ ...s, language: l })}
-          giristeBaslat={s.startAtLogin}
-          onGiristeBaslat={(v) => save({ ...s, startAtLogin: v })}
-          ayarDosyasi={info?.configPath}
-          ek={info?.portable ? <AyarSatiri etiket={t(lang, "portableOn")} /> : undefined}
+          tema={<TemaBolumu dil={lang} tema={LEGACY_THEMES[s.theme] ?? s.theme} onDegis={(th) => save({ ...s, theme: th })} />}
+          genel={
+            <GenelBolumu
+              dil={lang}
+              onDil={(l) => save({ ...s, language: l })}
+              giristeBaslat={s.startAtLogin}
+              onGiristeBaslat={(v) => save({ ...s, startAtLogin: v })}
+              ayarDosyasi={info?.configPath}
+              ek={info?.portable ? <AyarSatiri etiket={t(lang, "portableOn")} /> : undefined}
+            />
+          }
         />
-      }
-      ozel={[
-        { id: "ekranlar", tur: "ekranlar", ad: t(lang, "tabDisplays"), icerik: <Displays lang={lang} displays={displays} setDisplays={setDisplays} config={config} /> },
-        { id: "modlar", tur: "modlar", ad: t(lang, "tabModes"), icerik: <Modes config={config} displays={displays} reload={reload} /> },
-        { id: "zamanlama", tur: "zamanlama", ad: t(lang, "tabSchedules"), icerik: <Schedules config={config} displays={displays} reload={reload} /> },
-        { id: "kurallar", tur: "kurallar", ad: t(lang, "tabRules"), icerik: <Rules config={config} displays={displays} info={info} reload={reload} /> }
-      ]}
-      hakkinda={
-        <HakkindaBolumu
+      )}
+      {sayfa === YAN_HAKKINDA && (
+        <HakkindaSayfasi
           dil={lang}
           uygulama={app}
           simge={simge}
@@ -119,8 +133,19 @@ export const SettingsView: React.FC<Props> = ({ config, reload }) => {
             />
           }
         />
-      }
-    />
+      )}
+      {sayfa !== YAN_AYARLAR && sayfa !== YAN_HAKKINDA && (
+        <div className="tarus-ayar-alan">
+          <div className="tarus-ayar-icerik-kolon">
+            <h2 className="tarus-ayar-baslik">{sayfaBasligi(sayfa)}</h2>
+            {sayfa === "ekranlar" && <Displays lang={lang} displays={displays} setDisplays={setDisplays} config={config} />}
+            {sayfa === "modlar" && <Modes config={config} displays={displays} reload={reload} />}
+            {sayfa === "zamanlama" && <Schedules config={config} displays={displays} reload={reload} />}
+            {sayfa === "kurallar" && <Rules config={config} displays={displays} info={info} reload={reload} />}
+          </div>
+        </div>
+      )}
+    </UygulamaKabugu>
   );
 };
 
