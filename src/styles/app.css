@@ -8,7 +8,6 @@
 :root {
   /* Uygulama rengi (marka.json: monitor-yoneticisi.renk). Kit, ana pencere ve Ayarlar'da --accent'i buna bağlar. */
   --uygulama-renk: #2C7BE5;
-  --pm-sicaklik-izi: linear-gradient(90deg, #ea580c 0%, #fbbf24 30%, #f8fafc 50%, #93c5fd 75%, #3b82f6 100%);
 }
 
 html, body, #root { margin: 0; height: auto; }
@@ -29,10 +28,6 @@ button { font-family: inherit; }
 a.link { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
 .tarus-badge { flex-shrink: 0; }
 
-/* Kaydırıcı: kabuğun .tarus-kaydirici bileşeni; dolu kısım --kaydirici-dolu ile gelir. */
-.tarus-kaydirici.temp-range::-webkit-slider-runnable-track { background: var(--pm-sicaklik-izi); }
-.tarus-kaydirici.temp-range::-moz-range-track { background: var(--pm-sicaklik-izi); }
-
 /* ---- Açılır pencere ---- */
 .pm-kabuk-kok { width: calc(var(--sp-8) * 10 + var(--sp-5)); max-height: calc(var(--sp-8) * 27 + var(--sp-4)); overflow-y: auto; }
 .pop-row { display: flex; flex-direction: column; gap: var(--sp-2); }
@@ -44,10 +39,6 @@ a.link { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
 }
 .pop-meta { display: inline-flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
 .pop-value { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-sm); min-width: var(--sp-8); text-align: right; }
-.pop-card {
-  background: var(--yuzey-kart); border: var(--kabuk-cizgi) solid var(--bdr-2); border-radius: var(--r-md);
-  padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2);
-}
 .pop-toggle { align-self: flex-start; }
 .pop-details { display: flex; flex-direction: column; gap: var(--sp-3); padding-top: var(--sp-1); }
 .pop-field { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--muted); }

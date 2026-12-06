@@ -6,10 +6,7 @@ import {
 } from "../api/tauri";
 import { presetLabel, t, tv } from "../i18n";
 import type { Config, DisplayInfo } from "../types/app";
-import { BosDurum, Dugme, SecimIzgarasi, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
-
-const dolu = (v: number, min: number, max: number): React.CSSProperties =>
-  ({ "--kaydirici-dolu": `${((v - min) / (max - min)) * 100}%` }) as React.CSSProperties;
+import { BosDurum, Dugme, Kart, Kaydirici, SecimIzgarasi, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
 
 interface Props {
   config: Config;
@@ -62,8 +59,10 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
   };
 
   const dragProps = {
-    onPointerDown: () => (dragging.current = true),
-    onPointerUp: () => {
+    onBasla: () => {
+      dragging.current = true;
+    },
+    onBitir: () => {
       dragging.current = false;
     }
   };
@@ -80,9 +79,9 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
             <span className="pop-title"><Sun size={16} strokeWidth={2} /> {t(lang, "allDisplays")}</span>
             <span className="pop-value">{avg}%</span>
           </div>
-          <input
-            className="tarus-kaydirici" type="range" min={0} max={100} value={avg} style={dolu(avg, 0, 100)}
-            onChange={(e) => onAll(Number(e.target.value))} {...dragProps}
+          <Kaydirici
+            min={0} max={100} deger={avg} etiket={t(lang, "allDisplays")}
+            onDegis={onAll} {...dragProps}
           />
         </div>
       )}
@@ -93,20 +92,21 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
         const expanded = !!open[d.id];
         const hasDetails = true;
         return (
-          <div className="pop-card" key={d.id}>
-            <div className="pop-row-head">
-              <span className="pop-title">{d.name}</span>
+          <Kart
+            key={d.id}
+            baslik={d.name}
+            sag={
               <span className="pop-meta">
                 <span className={`tarus-badge ${d.mode === "ddc" ? "is-success" : "is-neutral"}`}>
                   {t(lang, d.mode === "ddc" ? "modeDdc" : d.mode === "builtin" ? "modeBuiltin" : "modeSoftware")}
                 </span>
                 <span className="pop-value">{d.brightness}%</span>
               </span>
-            </div>
-            <input
-              className="tarus-kaydirici" type="range" min={0} max={100} value={d.brightness} style={dolu(d.brightness, 0, 100)}
-              onChange={(e) => {
-                const v = Number(e.target.value);
+            }
+          >
+            <Kaydirici
+              min={0} max={100} deger={d.brightness} etiket={`${d.name} ${t(lang, "brightness")}`}
+              onDegis={(v) => {
                 patch(d.id, { brightness: v });
                 void setBrightness(d.id, v);
               }}
@@ -125,18 +125,19 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
                 {d.hasContrast && (
                   <label className="pop-field">
                     <span>{t(lang, "contrast")} <b>{d.contrast}%</b></span>
-                    <input
-                      className="tarus-kaydirici" type="range" min={0} max={100} value={d.contrast} style={dolu(d.contrast, 0, 100)}
-                      onChange={(e) => { const v = Number(e.target.value); patch(d.id, { contrast: v }); void setContrast(d.id, v); }}
+                    <Kaydirici
+                      min={0} max={100} deger={d.contrast} etiket={`${d.name} ${t(lang, "contrast")}`}
+                      onDegis={(v) => { patch(d.id, { contrast: v }); void setContrast(d.id, v); }}
                       {...dragProps}
                     />
                   </label>
                 )}
                 <label className="pop-field">
                   <span>{t(lang, "temperature")} <b>{d.temperature} K</b></span>
-                  <input
-                    className="tarus-kaydirici temp-range" type="range" min={2700} max={9300} step={100} value={d.temperature} style={dolu(d.temperature, 2700, 9300)}
-                    onChange={(e) => { const v = Number(e.target.value); patch(d.id, { temperature: v }); void setTemperature(d.id, v); }}
+                  <Kaydirici
+                    min={2700} max={9300} adim={100} deger={d.temperature} iz="sicaklik"
+                    etiket={`${d.name} ${t(lang, "temperature")}`}
+                    onDegis={(v) => { patch(d.id, { temperature: v }); void setTemperature(d.id, v); }}
                     {...dragProps}
                   />
                 </label>
@@ -154,7 +155,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
                 <Dugme simge={RotateCcw} className="pop-reset" onClick={() => void resetDisplay(d.id).then(setDisplays)}>{t(lang, "reset")}</Dugme>
               </div>
             )}
-          </div>
+          </Kart>
         );
       })}
 

@@ -63,7 +63,7 @@ const ekle = (liste, dosya, satir, kod, mesaj) => liste.push({ dosya, satir, kod
 const tanimli = new Set();
 const degiskenTopla = (s) => { for (const m of s.matchAll(/(--[\w-]+)\s*:/g)) tanimli.add(m[1]); for (const m of s.matchAll(/['"`](--[\w-]+)['"`]\s*:/g)) tanimli.add(m[1]); };
 for (const p of yuru(join(KABUK, 'web/css'), ['.css'])) degiskenTopla(readFileSync(p, 'utf8'));
-for (const p of yuru(join(KABUK, 'masaustu'), ['.css'])) degiskenTopla(readFileSync(p, 'utf8'));
+for (const p of yuru(join(KABUK, 'masaustu'), ['.css', '.tsx'])) degiskenTopla(readFileSync(p, 'utf8'));
 const SISTEM_DEGISKEN = /^--(tw-|radix-|tauri)/;
 // Sistem renk anahtar sözcükleri hex değildir; CanvasText/AccentColor serbest.
 
@@ -102,7 +102,10 @@ for (const dosya of kullanimDosyalari) {
       if (prop === 'font-weight' && !/^(inherit|initial|unset|400|500|600|normal|var\([^)]*\))$/.test(deger)) ekle(ihlaller, r, n, 'F2', `yazı ağırlığı 400/500/600 dışı: ${deger}`);
       if (/^(padding|margin|gap|row-gap|column-gap)(-|$)/.test(prop) && /(^|[^\w-])[1-9]\d*(\.\d+)?px/.test(dsz)) ekle(ihlaller, r, n, 'S1', `boşluk sabit px (--sp-*): ${prop}: ${deger}`);
       if (/^(transition|animation)(-duration)?$/.test(prop) && /\d+(\.\d+)?m?s\b/.test(dsz.replace(/var\([^)]*\)/g, ''))) ekle(ihlaller, r, n, 'H1', `süre token değil (--t-*): ${prop}: ${deger}`);
-      if (!kitDosyasi || KIT) {
+      // C1 istisnaları: `:root` içindeki --uygulama-renk (zorunlu) ve kitte tanımlı veri-rengi token'ları (--kaydirici-iz-*, --veri-*)
+      const kok = metin.slice(0, m.index).split('{').length > 1 ? /:root\s*$/.test(metin.slice(0, m.index).slice(metin.slice(0, m.index).lastIndexOf('}') + 1, metin.slice(0, m.index).lastIndexOf('{')).trim()) : false;
+      const renkIstisna = (prop === '--uygulama-renk' && kok) || (KIT && /^--(kaydirici-iz|veri)-/.test(prop));
+      if (!renkIstisna && (!kitDosyasi || KIT)) {
         if ((HEX.test(dsz) && !/^[#.]/.test(prop)) || RENK_FN.test(dsz)) ekle(ihlaller, r, n, 'C1', `sabit renk: ${prop}: ${deger}`);
       }
       if (/!important/.test(deger)) ekle(ihlaller, r, n, 'I1', `!important: ${prop}`);

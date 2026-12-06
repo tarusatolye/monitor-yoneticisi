@@ -307,7 +307,7 @@ html.platform-mac .tarus-kabuk.is-sistem { border-radius: var(--r-md); }
 .tarus-secim-hucre {
   display: flex; align-items: center; justify-content: center; text-align: center;
   min-height: var(--ayar-denetim-h, var(--sp-8)); padding: var(--sp-1) var(--sp-2);
-  border: var(--ayar-cizgi, var(--pm-cizgi, 1px)) solid var(--bdr-2); border-radius: var(--r-sm);
+  border: var(--ayar-cizgi, var(--sp-1)) solid var(--bdr-2); border-radius: var(--r-sm);
   background: var(--ovl-3); color: var(--text); cursor: pointer;
   font-family: inherit; font-size: var(--fs-sm); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere;
   transition: background var(--t-fast), border-color var(--t-fast);
@@ -319,3 +319,32 @@ html.platform-mac .tarus-kabuk.is-sistem { border-radius: var(--r-md); }
 }
 .tarus-secim-hucre:disabled { cursor: not-allowed; opacity: 0.5; }
 .tarus-secim-hucre:focus-visible { outline: calc(var(--sp-1) / 2) solid var(--accent); outline-offset: calc(var(--sp-1) / 2); }
+
+/* ================= Kaydirici / Kart / IlerlemeCubugu ================= */
+/* Veri renkleri (C1 istisnası: yalnız kitte tanımlanır). Renk sıcaklığı izi: sıcak → nötr → soğuk. */
+:root {
+  --kaydirici-iz-sicaklik: linear-gradient(90deg, #ea580c 0%, #fbbf24 30%, #f8fafc 50%, #93c5fd 75%, #3b82f6 100%);
+  --durum-dusuk: var(--danger);
+  --durum-uyari: var(--warning);
+  --durum-iyi: var(--success);
+}
+.tarus-kaydirici.is-iz-sicaklik::-webkit-slider-runnable-track { background: var(--kaydirici-iz-sicaklik); }
+.tarus-kaydirici.is-iz-sicaklik::-moz-range-track { background: var(--kaydirici-iz-sicaklik); }
+.tarus-kaydirici.is-iz-sicaklik::-moz-range-progress { background: transparent; }
+
+.tarus-ayar-kart {
+  display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3);
+  background: var(--yuzey-kart); border: var(--ayar-cizgi, var(--sp-1)) solid var(--bdr-2); border-radius: var(--r-md);
+}
+.tarus-ayar-kart-bas { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-width: 0; }
+.tarus-ayar-kart-baslik { min-width: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tarus-ayar-kart-sag { display: flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
+
+.tarus-ayar-ilerleme-cubugu {
+  --ilerleme-renk: var(--uygulama-renk, var(--accent));
+  height: var(--sp-2); border-radius: var(--r-sm); background: var(--ovl-4); overflow: hidden;
+}
+.tarus-ayar-ilerleme-cubugu.is-dusuk { --ilerleme-renk: var(--durum-dusuk); }
+.tarus-ayar-ilerleme-cubugu.is-uyari { --ilerleme-renk: var(--durum-uyari); }
+.tarus-ayar-ilerleme-cubugu.is-iyi { --ilerleme-renk: var(--durum-iyi); }
+.tarus-ayar-ilerleme-cubugu > span { display: block; width: var(--ilerleme); height: 100%; background: var(--ilerleme-renk); transition: width var(--t-fast); }
