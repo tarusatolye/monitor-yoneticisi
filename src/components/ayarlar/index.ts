@@ -15,3 +15,4 @@ export { HakkindaBolumu, type HakkindaBolumuProps, type UcuncuTaraf } from './Ha
 export { at, sade, AYAR_TR, AYAR_EN, type AyarDili, type AyarAnahtari } from './ayarlar.i18n';
 export { UygulamaKabugu, type UygulamaKabuguProps, type KabukKipi } from './UygulamaKabugu';
 export { BosDurum, type BosDurumProps } from './BosDurum';
+export { platformSinifi, type PlatformTuru } from './platform';

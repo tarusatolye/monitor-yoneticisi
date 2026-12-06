@@ -9,7 +9,8 @@ import { sade } from './ayarlar.i18n';
  *  - `tam`      (varsayılan): pencere boyu kadar; yan panel solda; içerik kayar.
  *  - `kompakt`  (popup, ör. Monitör/Batarya 340 px): aynı bileşenler sıkı ölçüde; yan panel çizilmez;
  *               yükseklik içeriğe göre (pencere ölçülen yükseklikten boyutlanır); genişliği uygulama verir.
- * Vurgu rengi uygulama token'ından (`--uygulama-renk`) gelir; kit CSS'i `--accent`'i kabuk kapsamında buna bağlar.
+ * Sistem stili: `kompakt` kipte varsayılan (`is-sistem`); popup işletim sistemi görünümündedir (bkz. kit CSS, `platformSinifi()`).
+ * Ana pencere ve Ayarlar kit temalarında kalır. Vurgu rengi uygulama token'ından (`--uygulama-renk`) gelir; kit CSS'i `--accent`'i kabuk kapsamında buna bağlar.
  * Uygulamaya özgü stil `app.css`'te yazılır; `tarus-kabuk-*` sınıfları ezilmez.
  */
 export type KabukKipi = 'tam' | 'kompakt';
@@ -28,6 +29,8 @@ export interface UygulamaKabuguProps {
   yan?: ReactNode;
   /** Uygulama sürümü (zorunlu; «v» öneki varsa soyulur). `tam` kipte durum çubuğunun solunda kabuk yazar. */
   surum: string;
+  /** Sistem stili (yalnız `kompakt`; varsayılan açık): tepsi popup'ı işletim sistemi görünümünde. `false` kit temasını korur. */
+  sistem?: boolean;
   /** Dış bağlantı açıcı (Tauri: opener, Electron: shell.openExternal). Verilmezse `window.open`. */
   onBaglanti?: (url: string) => void;
   /** Durum çubuğunun özel öğeleri (eklenti durumu, sayaç…); sürüm ve tarus.tr'den sonra, sağa yaslı. */
@@ -37,11 +40,12 @@ export interface UygulamaKabuguProps {
 }
 
 export const UygulamaKabugu: FC<UygulamaKabuguProps> = ({
-  uygulama, simge, kip = 'tam', baslikSag, arac, yan, surum, onBaglanti, durum, className = '', children,
+  uygulama, simge, kip = 'tam', baslikSag, arac, yan, surum, sistem, onBaglanti, durum, className = '', children,
 }) => {
+  const sistemli = kip === 'kompakt' && sistem !== false;
   const ac = (url: string) => (onBaglanti ? onBaglanti(url) : window.open(url, '_blank', 'noopener'));
   return (
-  <div className={`tarus-kabuk is-${kip} ${className}`.trim()}>
+  <div className={`tarus-kabuk is-${kip}${sistemli ? ' is-sistem' : ''} ${className}`.trim()}>
     <header className="tarus-kabuk-baslik">
       <div className="tarus-kabuk-marka-simge">{simge}</div>
       <div className="tarus-kabuk-marka-ad">{uygulama}</div>

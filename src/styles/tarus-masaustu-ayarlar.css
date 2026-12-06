@@ -249,3 +249,51 @@ html.theme-modern, html.theme-sage, html.theme-sand { --kabuk-vurgu-yazi: color-
 .tarus-bos-durum-aciklama { margin: 0; max-width: calc(var(--sp-8) * 10); font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); }
 .tarus-bos-durum-eylem { margin-top: var(--sp-2); display: flex; justify-content: center; }
 .tarus-bos-durum.is-kompakt { --bos-simge: calc(var(--sp-8) + var(--sp-2)); --bos-ikon: var(--sp-5); padding: var(--sp-4) var(--sp-3); gap: var(--sp-1); }
+
+/* ================= Sistem stili (yalnız tepsi popup'ı: UygulamaKabugu kip="kompakt") =================
+   Karar 2026-12-06: popup işletim sistemi görünümündedir; ana pencere ve Ayarlar kit temalarında kalır.
+   Tema sınıfları (html.theme-*) burada yok sayılır: değişkenler kabuk kökünde yeniden tanımlanır, alt öğeler bunu miras alır.
+   Saydamlık/bulanıklık pencere efektinden gelir (Tauri windowEffects), CSS zemini şeffaf bırakır. Açık/koyu: sistem. */
+.tarus-kabuk.is-sistem {
+  color-scheme: light dark;
+  accent-color: AccentColor;
+  --bg: transparent;
+  --card: transparent;
+  --text: CanvasText;
+  --muted: color-mix(in srgb, CanvasText 55%, transparent);
+  --muted2: color-mix(in srgb, CanvasText 70%, transparent);
+  --bdr-1: color-mix(in srgb, CanvasText 8%, transparent);
+  --bdr-2: color-mix(in srgb, CanvasText 12%, transparent);
+  --bdr-3: color-mix(in srgb, CanvasText 20%, transparent);
+  --ovl-3: color-mix(in srgb, CanvasText 6%, transparent);
+  --ovl-4: color-mix(in srgb, CanvasText 10%, transparent);
+  --input-bg: color-mix(in srgb, CanvasText 6%, transparent);
+  --yuzey-kart: color-mix(in srgb, CanvasText 6%, transparent);
+  --yuzey-panel: transparent;
+  /* Vurgu: sistem vurgusu. Uygulama rengi yalnız ikincil (pil/çubuk dolgusu): var(--vurgu-ikincil). */
+  --vurgu-ikincil: var(--uygulama-renk, AccentColor);
+  --kabuk-vurgu: AccentColor; --kabuk-vurgu-yazi: AccentColor; --kabuk-vurgu-acik: AccentColor;
+  --accent: AccentColor; --accent-lt: AccentColor; --action-primary: AccentColor;
+  --tarus-onay-isaret: AccentColorText;
+  --kabuk-cizgi: calc(var(--sp-1) / 8);                /* 0,5: ince sistem çizgisi */
+  --ayar-cizgi: calc(var(--sp-1) / 8);
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-size: var(--fs-md);                             /* 13: menü popover ölçeği */
+  border-color: var(--bdr-2); border-radius: var(--r-lg);
+}
+.tarus-kabuk.is-sistem .tarus-kabuk-baslik,
+.tarus-kabuk.is-sistem .tarus-kabuk-durum,
+.tarus-kabuk.is-sistem .tarus-kabuk-arac { background: transparent; }
+
+/* Windows: Segoe UI, 8 köşe, Mica/Acrylic üstünde yarı saydam kartlar */
+html.platform-win .tarus-kabuk.is-sistem {
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  border-radius: var(--r-sm);
+  --yuzey-kart: color-mix(in srgb, CanvasText 5%, transparent);
+  --kabuk-cizgi: calc(var(--sp-1) / 4);
+  --ayar-cizgi: calc(var(--sp-1) / 4);
+}
+html.platform-win .tarus-kabuk.is-sistem :is(.tarus-ayar-dugme, .tarus-yan-oge) { border-radius: var(--r-xs); }
+/* macOS: köşe 10 (--r-md) */
+html.platform-mac .tarus-kabuk.is-sistem { border-radius: var(--r-md); }

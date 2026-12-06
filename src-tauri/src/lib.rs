@@ -346,6 +346,22 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
+            // Tepsi popup'ı sistem stilinde: macOS popover vibrancy, Windows Mica (yedek Acrylic).
+            // Efekt pencere gösterilmeden önce uygulanır (ilk açılışta flaş olmaz); CSS zemini şeffaf bırakır.
+            if let Some(w) = app.get_webview_window("main") {
+                use tauri::window::{Effect, EffectState, EffectsBuilder};
+                #[cfg(target_os = "macos")]
+                let _ = w.set_effects(
+                    EffectsBuilder::new().effect(Effect::Popover).state(EffectState::Active).radius(10.0).build(),
+                );
+                #[cfg(target_os = "windows")]
+                if w.set_effects(EffectsBuilder::new().effect(Effect::Mica).build()).is_err() {
+                    let _ = w.set_effects(EffectsBuilder::new().effect(Effect::Acrylic).build());
+                }
+                #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+                let _ = (w, EffectsBuilder::new, Effect::Popover, EffectState::Active);
+            }
+
             let handle = app.handle().clone();
             let menu = build_menu(&handle, &lang)?;
             let mut tray = TrayIconBuilder::with_id("main")
