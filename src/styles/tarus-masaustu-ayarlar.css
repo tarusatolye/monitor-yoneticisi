@@ -85,8 +85,10 @@
   padding: var(--sp-2) 0;
 }
 .tarus-ayar-satir + .tarus-ayar-satir, .tarus-ayar-aciklama-metni + .tarus-ayar-satir { border-top: var(--ayar-cizgi) solid var(--bdr-1); }
-.tarus-ayar-satir-metin { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.tarus-ayar-satir-metin { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; flex-shrink: 0; max-width: 60%; }
 .tarus-ayar-satir-etiket { font-size: var(--fs-md); color: var(--text); }
+/* Uzun salt okunur değer (ör. dosya yolu) etiketi ezmez: değer daralır ve satır kırar. */
+.tarus-ayar-satir-denetim:has(> .tarus-ayar-satir-deger) { flex-shrink: 1; }
 .tarus-ayar-satir-aciklama { font-size: var(--fs-sm); color: var(--muted); }
 .tarus-ayar-satir-denetim { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); flex-shrink: 0; min-width: 0; }
 .tarus-ayar-satir-deger { font-size: var(--fs-sm); color: var(--muted); text-align: right; overflow-wrap: anywhere; }
