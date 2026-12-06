@@ -1,9 +1,11 @@
 import type { FC, ReactNode } from 'react';
+import { sade } from './ayarlar.i18n';
 
 /**
  * UygulamaKabugu — beş masaüstü uygulamasının ana pencere kabuğu (karar 2026-12-05: tek kabuk).
- * Yuvalar: başlık (simge + ad, sağda `baslikSag`), araç çubuğu (`arac`), yan panel (`yan`), içerik, durum çubuğu (`durum`).
- * Boş yuva çizilmez. `kip`:
+ * Yuvalar: başlık (simge + ad, sağda `baslikSag`), araç çubuğu (`arac`), yan panel (`yan`), içerik, durum çubuğu.
+ * Durum çubuğu (`tam`): sürüm · tarus.tr · özel öğeler (`durum`); sürüm ve bağlantıyı kabuk üretir, uygulama elle yazmaz;
+ * çubuk her zaman görünür. `kompakt`: yalnız `durum` yuvası (sürüm/tarus.tr yok). Diğer boş yuvalar çizilmez. `kip`:
  *  - `tam`      (varsayılan): pencere boyu kadar; yan panel solda; içerik kayar.
  *  - `kompakt`  (popup, ör. Monitör/Batarya 340 px): aynı bileşenler sıkı ölçüde; yan panel çizilmez;
  *               yükseklik içeriğe göre (pencere ölçülen yükseklikten boyutlanır); genişliği uygulama verir.
@@ -24,15 +26,21 @@ export interface UygulamaKabuguProps {
   arac?: ReactNode;
   /** Yan panel yuvası (yalnız `tam` kip). */
   yan?: ReactNode;
-  /** Durum çubuğu yuvası (sürüm, durum, sayaçlar). */
+  /** Uygulama sürümü (zorunlu; «v» öneki varsa soyulur). `tam` kipte durum çubuğunun solunda kabuk yazar. */
+  surum: string;
+  /** Dış bağlantı açıcı (Tauri: opener, Electron: shell.openExternal). Verilmezse `window.open`. */
+  onBaglanti?: (url: string) => void;
+  /** Durum çubuğunun özel öğeleri (eklenti durumu, sayaç…); sürüm ve tarus.tr'den sonra, sağa yaslı. */
   durum?: ReactNode;
   className?: string;
   children: ReactNode;
 }
 
 export const UygulamaKabugu: FC<UygulamaKabuguProps> = ({
-  uygulama, simge, kip = 'tam', baslikSag, arac, yan, durum, className = '', children,
-}) => (
+  uygulama, simge, kip = 'tam', baslikSag, arac, yan, surum, onBaglanti, durum, className = '', children,
+}) => {
+  const ac = (url: string) => (onBaglanti ? onBaglanti(url) : window.open(url, '_blank', 'noopener'));
+  return (
   <div className={`tarus-kabuk is-${kip} ${className}`.trim()}>
     <header className="tarus-kabuk-baslik">
       <div className="tarus-kabuk-marka-simge">{simge}</div>
@@ -44,6 +52,15 @@ export const UygulamaKabugu: FC<UygulamaKabuguProps> = ({
       {yan && kip === 'tam' && <aside className="tarus-kabuk-yan">{yan}</aside>}
       <main className="tarus-kabuk-icerik">{children}</main>
     </div>
-    {durum && <footer className="tarus-kabuk-durum">{durum}</footer>}
+    {kip === 'tam' ? (
+      <footer className="tarus-kabuk-durum">
+        <span className="tarus-kabuk-surum">{sade(surum)}</span>
+        <a className="tarus-kabuk-baglanti" href="https://tarus.tr" onClick={(e) => { e.preventDefault(); ac('https://tarus.tr'); }}>tarus.tr</a>
+        {durum && <div className="tarus-kabuk-durum-ozel">{durum}</div>}
+      </footer>
+    ) : (
+      durum && <footer className="tarus-kabuk-durum">{durum}</footer>
+    )}
   </div>
-);
+  );
+};

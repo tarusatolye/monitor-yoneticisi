@@ -93,6 +93,8 @@ export const SettingsView: React.FC<Props> = ({ config, reload }) => {
     <UygulamaKabugu
       uygulama={app}
       simge={simge}
+      surum={surum}
+      onBaglanti={(u) => void openUrl(u)}
       yan={<YanMenu dil={lang} ogeler={ogeler} aktif={sayfa} onSec={git} />}
     >
       {sayfa === YAN_AYARLAR && (

@@ -89,7 +89,7 @@ html.theme-modern, html.theme-sage, html.theme-sand { --kabuk-vurgu-yazi: color-
   padding: var(--sp-2) 0;
 }
 .tarus-ayar-satir + .tarus-ayar-satir, .tarus-ayar-aciklama-metni + .tarus-ayar-satir { border-top: var(--ayar-cizgi) solid var(--bdr-1); }
-.tarus-ayar-satir-metin { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; flex-shrink: 0; max-width: 60%; }
+.tarus-ayar-satir-metin { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; flex-shrink: 1; max-width: 60%; }
 .tarus-ayar-satir-etiket { font-size: var(--fs-md); color: var(--text); }
 /* Uzun salt okunur değer (ör. dosya yolu) etiketi ezmez: değer daralır ve satır kırar. */
 .tarus-ayar-satir-denetim:has(> .tarus-ayar-satir-deger) { flex-shrink: 1; }
@@ -223,6 +223,10 @@ html.theme-modern, html.theme-sage, html.theme-sand { --kabuk-vurgu-yazi: color-
 .tarus-kabuk.is-kompakt .tarus-kabuk-marka-ad { font-size: var(--fs-sm); }
 .tarus-kabuk.is-kompakt .tarus-kabuk-icerik { overflow: visible; padding: var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-2); }
 .tarus-kabuk.is-kompakt .tarus-kabuk-govde { flex: none; }
+.tarus-kabuk-surum { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.tarus-kabuk-baglanti { flex-shrink: 0; color: var(--kabuk-vurgu-yazi); text-decoration: none; cursor: pointer; }
+.tarus-kabuk-baglanti:hover { text-decoration: underline; }
+.tarus-kabuk-durum-ozel { margin-left: auto; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); }
 .tarus-kabuk.is-kompakt .tarus-kabuk-durum { padding: 0 var(--sp-3); background: transparent; }
 
 /* Kabuk araç düğmesi (SimgeDugmesi ile aynı kare; başlık/araç yuvasında) */

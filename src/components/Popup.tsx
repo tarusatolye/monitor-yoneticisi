@@ -71,7 +71,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
   return (
     <div ref={shell} className="pm-kabuk-kok">
       <UygulamaKabugu
-        kip="kompakt" uygulama={t(lang, "appTitle")} simge={<img src="/logo.png" alt="" />}
+        kip="kompakt" uygulama={t(lang, "appTitle")} simge={<img src="/logo.png" alt="" />} surum=""
         baslikSag={<SimgeDugmesi simge={Settings} etiket={t(lang, "settings")} onClick={() => void openSettings()} />}
       >
       {displays.length > 1 && (
