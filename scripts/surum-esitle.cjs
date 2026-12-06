@@ -34,7 +34,7 @@ esitle('src-tauri/Cargo.toml', (s) => (/^\[package\][\s\S]*?^version\s*=\s*"[^"]
   ? s.replace(/(^\[package\][\s\S]*?^version\s*=\s*")[^"]*(")/m, `$1${pkg.version}$2`) : null), '[package] version');
 
 esitle('src-tauri/Cargo.lock', (s) => {
-  const re = new RegExp(`(name = "${pkg.name}"\\nversion = ")[^"]*(")`);
+  const re = new RegExp(`(name = "${pkg.name}"\\r?\\nversion = ")[^"]*(")`);
   return re.test(s) ? s.replace(re, `$1${pkg.version}$2`) : null;
 }, `"${pkg.name}" paket girdisi`);
 
