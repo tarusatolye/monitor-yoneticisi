@@ -113,14 +113,12 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
               {...dragProps}
             />
             {hasDetails && (
-              <button
-                type="button" className="pop-toggle"
+              <Dugme
+                simge={expanded ? ChevronUp : ChevronDown} className="pop-toggle" aria-expanded={expanded}
                 onClick={() => setOpen((o) => ({ ...o, [d.id]: !expanded }))}
-                aria-expanded={expanded}
               >
-                {expanded ? <ChevronUp size={16} strokeWidth={2} /> : <ChevronDown size={16} strokeWidth={2} />}
-                <span>{t(lang, "details")}</span>
-              </button>
+                {t(lang, "details")}
+              </Dugme>
             )}
             {expanded && (
               <div className="pop-details">
@@ -161,9 +159,9 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
       })}
 
       {newVersion && (
-        <button type="button" className="pop-guncelleme" onClick={() => void openSettings()}>
+        <Dugme gorunum="birincil" className="pop-guncelleme" onClick={() => void openSettings()}>
           {tv(lang, "updateBanner", newVersion)}
-        </button>
+        </Dugme>
       )}
 
       <div className="pop-modes">
