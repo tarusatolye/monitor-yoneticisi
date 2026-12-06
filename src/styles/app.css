@@ -7,11 +7,10 @@
 
 :root {
   /* Uygulamaya özgü ölçüler (kabuk ölçeğinde karşılığı olmayanlar) */
-  --pm-popup-genislik: 340px;
-  --pm-popup-azami: 880px;      /* sabit üst sınır: 100vh KULLANILMAZ (pencereyi kırpar) */
-  --pm-kontrol-h: 28px;
-  --pm-yan-genislik: 190px;
+  --pm-popup-genislik: calc(var(--sp-8) * 10 + var(--sp-5));   /* 340 (standart: popup genişliği) */
+  --pm-popup-azami: calc(var(--sp-8) * 27 + var(--sp-4)); /* 880 */     /* sabit üst sınır: 100vh KULLANILMAZ (pencereyi kırpar) */
   /* Uygulama rengi (marka.json: monitor-yoneticisi.renk). Kit, ana pencere ve Ayarlar'da --accent'i buna bağlar. */
+  --pm-cizgi: calc(var(--sp-1) / 4);  /* 1 */
   --uygulama-renk: #2C7BE5;
   --pm-sicaklik-izi: linear-gradient(90deg, #ea580c 0%, #fbbf24 30%, #f8fafc 50%, #93c5fd 75%, #3b82f6 100%);
 }
@@ -21,7 +20,6 @@ html, body, #root { margin: 0; height: auto; }
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-size: var(--fs-md);
   -webkit-font-smoothing: antialiased;
   user-select: none;
@@ -33,13 +31,6 @@ button { font-family: inherit; }
 
 /* ---- Ortak ---- */
 a.link { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
-.tarus-button { font-size: var(--fs-sm); font-weight: 500; letter-spacing: 0; }
-.tarus-button.is-kucuk { height: var(--pm-kontrol-h); padding: 0 var(--sp-3); }
-.tarus-icon-button {
-  width: var(--pm-kontrol-h); height: var(--pm-kontrol-h);
-  border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
-}
-.tarus-icon-button:hover { background: var(--ovl-3); color: var(--text); }
 .tarus-badge { flex-shrink: 0; }
 
 /* Kaydırıcı: kabuğun .tarus-kaydirici bileşeni; dolu kısım --kaydirici-dolu ile gelir. */
@@ -49,16 +40,16 @@ a.link { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
 /* ---- Açılır pencere ---- */
 .pm-kabuk-kok { width: var(--pm-popup-genislik); max-height: var(--pm-popup-azami); overflow-y: auto; }
 .pop-row { display: flex; flex-direction: column; gap: var(--sp-2); }
-.pop-all { padding: var(--sp-1) var(--sp-1) var(--sp-3); border-bottom: 1px solid var(--bdr-1); }
+.pop-all { padding: var(--sp-1) var(--sp-1) var(--sp-3); border-bottom: var(--pm-cizgi) solid var(--bdr-1); }
 .pop-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .pop-title {
   display: inline-flex; align-items: center; gap: var(--sp-1); font-weight: 600; color: var(--text);
   font-size: var(--fs-md); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .pop-meta { display: inline-flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
-.pop-value { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-sm); min-width: 34px; text-align: right; }
+.pop-value { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-sm); min-width: var(--sp-8); text-align: right; }
 .pop-card {
-  background: var(--yuzey-kart); border: 1px solid var(--bdr-2); border-radius: var(--r-md);
+  background: var(--yuzey-kart); border: var(--pm-cizgi) solid var(--bdr-2); border-radius: var(--r-md);
   padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2);
 }
 .pop-toggle {
@@ -71,11 +62,13 @@ a.link { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
 .pop-field b { color: var(--text); font-weight: 600; margin-left: var(--sp-1); }
 .pop-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
 .chip {
-  height: 26px; padding: 0 var(--sp-3); border-radius: var(--r-pill); border: 1px solid var(--bdr-2);
+  height: var(--sp-6); padding: 0 var(--sp-3); border-radius: var(--r-pill); border: var(--pm-cizgi) solid var(--bdr-2);
   background: var(--input-bg); color: var(--text); font-size: var(--fs-xs); cursor: pointer;
 }
 .chip:hover { background: var(--ovl-4); }
-.chip.active { background: var(--accent); border-color: var(--accent); color: var(--tarus-onay-isaret, #fff); }
+/* Seçili çip: uygulama rengiyle tonlanmış zemin + tema metni (her temada AA; beyaz/siyah sabit renk yok). */
+.chip.active { background: color-mix(in srgb, var(--accent) 22%, var(--card)); border-color: var(--accent); color: var(--text); font-weight: 600; }
+.chip:focus-visible { outline: var(--pm-cizgi) solid var(--accent-lt); outline-offset: var(--pm-cizgi); }
 .pop-note { font-size: var(--fs-xs); color: var(--muted); }
 .pop-reset { align-self: flex-start; }
 .pop-modes { display: flex; flex-direction: column; gap: var(--sp-2); }
@@ -94,6 +87,6 @@ input[type="number"].tarus-input.ayar-sayi { text-align: right; }
 /* ---- Güncelleme ---- */
 .pop-guncelleme {
   align-self: stretch; padding: var(--sp-2) var(--sp-3); cursor: pointer; text-align: left;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: var(--r-sm);
+  border: var(--pm-cizgi) solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: var(--r-sm);
   background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-lt); font-size: var(--fs-xs);
 }

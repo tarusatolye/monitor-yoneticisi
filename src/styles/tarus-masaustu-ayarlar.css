@@ -8,8 +8,12 @@
    Uygulama `app.css`'te yalnız `:root { --uygulama-renk: <marka.json renk>; }` tanımlar. Kabuk ve Ayarlar kapsamında
    `--accent` bu renge bağlanır; ana pencere ve Ayarlar aynı vurguyu görür. Token yoksa temanın `--accent`'i kalır.
    (`--kabuk-vurgu` :root'ta çözülür; `--accent`'i kendine bağlamak döngü olurdu, bu yüzden ara değişken.) */
-:root { --kabuk-vurgu: var(--uygulama-renk, var(--accent)); --kabuk-vurgu-acik: color-mix(in srgb, var(--kabuk-vurgu) 70%, white); }
-.tarus-kabuk, .tarus-ayar-sayfa, .tarus-ayar-alan { --accent: var(--kabuk-vurgu); --accent-lt: var(--kabuk-vurgu-acik); --action-primary: var(--kabuk-vurgu); }
+:root { --kabuk-vurgu: var(--uygulama-renk, var(--accent)); --kabuk-vurgu-acik: color-mix(in srgb, var(--kabuk-vurgu) 45%, white); --kabuk-vurgu-yazi: var(--kabuk-vurgu-acik); }
+/* Açık temalarda vurgu yazısı koyulaştırılır (WCAG AA 4.5:1); koyu temalarda açık ton kalır. */
+html.theme-modern, html.theme-sage, html.theme-sand { --kabuk-vurgu-yazi: color-mix(in srgb, var(--kabuk-vurgu) 65%, black); }
+.tarus-kabuk, .tarus-ayar-sayfa, .tarus-ayar-alan { --accent: var(--kabuk-vurgu); --accent-lt: var(--kabuk-vurgu-yazi); --action-primary: var(--kabuk-vurgu); }
+/* Açık temalarda (modern, sand, sage) «açık vurgu» beyaz zeminde okunmaz (amber ≈ 1,7:1); koyulaştırılır (WCAG AA, metin ≥ 4,5:1). */
+:is(.theme-modern, .theme-sand, .theme-sage) { --kabuk-vurgu-acik: color-mix(in srgb, var(--kabuk-vurgu) 55%, black); }
 
 /* Ölçü değişkenleri: Ayarlar sayfası, Hakkında sayfası (.tarus-ayar-alan) ve ana pencere kabuğu aynı ölçüyü kullanır. */
 .tarus-ayar-sayfa, .tarus-ayar-alan, .tarus-kabuk {
@@ -93,7 +97,7 @@
 .tarus-ayar-satir-denetim { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); flex-shrink: 0; min-width: 0; }
 .tarus-ayar-satir-deger { font-size: var(--fs-sm); color: var(--muted); text-align: right; overflow-wrap: anywhere; }
 .tarus-ayar-mono { font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace; }
-.tarus-ayar-baglanti { color: var(--accent); text-decoration: none; cursor: pointer; }
+.tarus-ayar-baglanti { color: var(--accent-lt, var(--accent)); text-decoration: none; cursor: pointer; }
 .tarus-ayar-baglanti:hover { text-decoration: underline; }
 
 /* ---- Düğme: tek boyut ---- */
@@ -105,7 +109,7 @@
   transition: background var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
 }
 .tarus-ayar-dugme:hover:not(:disabled) { background: var(--ovl-4); }
-.tarus-ayar-dugme.is-birincil { background: var(--accent); border-color: var(--accent); color: var(--tarus-onay-isaret, var(--text)); }
+.tarus-ayar-dugme.is-birincil { background: var(--accent); border-color: var(--accent); color: var(--tarus-onay-isaret, #fff); }
 .tarus-ayar-dugme.is-birincil:hover:not(:disabled) { background: var(--accent); opacity: 0.9; }
 .tarus-ayar-dugme.is-tehlike {
   background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: color-mix(in srgb, var(--danger) 35%, transparent);
@@ -125,7 +129,7 @@
 .tarus-ayar-anahtar.is-acik { background: var(--accent); }
 .tarus-ayar-anahtar-topuz {
   position: absolute; top: var(--ayar-topuz-pay); left: var(--ayar-topuz-pay); width: var(--ayar-topuz); height: var(--ayar-topuz);
-  border-radius: var(--r-pill); background: var(--tarus-onay-isaret, var(--text)); transition: transform var(--t-fast);
+  border-radius: var(--r-pill); background: var(--tarus-onay-isaret, #fff); transition: transform var(--t-fast);
 }
 .tarus-ayar-anahtar.is-acik .tarus-ayar-anahtar-topuz { transform: translateX(var(--ayar-topuz)); }
 .tarus-ayar-anahtar:disabled { cursor: not-allowed; opacity: 0.5; }

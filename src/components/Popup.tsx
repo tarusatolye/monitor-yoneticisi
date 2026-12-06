@@ -6,7 +6,7 @@ import {
 } from "../api/tauri";
 import { presetLabel, t, tv } from "../i18n";
 import type { Config, DisplayInfo } from "../types/app";
-import { BosDurum, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
+import { BosDurum, Dugme, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
 
 const dolu = (v: number, min: number, max: number): React.CSSProperties =>
   ({ "--kaydirici-dolu": `${((v - min) / (max - min)) * 100}%` }) as React.CSSProperties;
@@ -159,12 +159,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
                   </div>
                 )}
                 {d.mode === "software" && !d.builtin && <div className="pop-note">{t(lang, "noDdc")}</div>}
-                <button
-                  type="button" className="tarus-button tarus-button-secondary is-kucuk pop-reset"
-                  onClick={() => void resetDisplay(d.id).then(setDisplays)}
-                >
-                  <RotateCcw size={16} strokeWidth={2} /> {t(lang, "reset")}
-                </button>
+                <Dugme simge={RotateCcw} className="pop-reset" onClick={() => void resetDisplay(d.id).then(setDisplays)}>{t(lang, "reset")}</Dugme>
               </div>
             )}
           </div>
