@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, RotateCcw, Settings, Sun } from "lucide-react";
+import { ChevronDown, ChevronUp, MonitorOff, RotateCcw, Settings, Sun } from "lucide-react";
 import {
   applyPreset, getDisplays, onEvent, openSettings, resetDisplay, resizePopup,
   setAllBrightness, setBrightness, setContrast, setInput, setTemperature
 } from "../api/tauri";
 import { presetLabel, t, tv } from "../i18n";
 import type { Config, DisplayInfo } from "../types/app";
+import { BosDurum, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
 
 const dolu = (v: number, min: number, max: number): React.CSSProperties =>
   ({ "--kaydirici-dolu": `${((v - min) / (max - min)) * 100}%` }) as React.CSSProperties;
@@ -68,8 +69,12 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
   };
 
   return (
-    <div className="pop" ref={shell}>
-      {displays.length > 0 && (
+    <div ref={shell} className="pm-kabuk-kok">
+      <UygulamaKabugu
+        kip="kompakt" uygulama={t(lang, "appTitle")} simge={<img src="/logo.png" alt="" />}
+        baslikSag={<SimgeDugmesi simge={Settings} etiket={t(lang, "settings")} onClick={() => void openSettings()} />}
+      >
+      {displays.length > 1 && (
         <div className="pop-row pop-all">
           <div className="pop-row-head">
             <span className="pop-title"><Sun size={16} strokeWidth={2} /> {t(lang, "allDisplays")}</span>
@@ -82,7 +87,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
         </div>
       )}
 
-      {displays.length === 0 && <div className="pop-empty">{t(lang, "noDisplays")}</div>}
+      {displays.length === 0 && <BosDurum kompakt simge={MonitorOff} baslik={t(lang, "noDisplaysTitle")} aciklama={t(lang, "noDisplays")} />}
 
       {displays.map((d) => {
         const expanded = !!open[d.id];
@@ -173,12 +178,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
       )}
 
       <div className="pop-modes">
-        <div className="pop-modes-head">
-          <span>{t(lang, "modes")}</span>
-          <button type="button" className="tarus-icon-button" title={t(lang, "settings")} onClick={() => void openSettings()}>
-            <Settings size={16} strokeWidth={2} />
-          </button>
-        </div>
+        <div className="pop-modes-head"><span>{t(lang, "modes")}</span></div>
         <div className="pop-mode-grid">
           {config.presets.map((p) => (
             <button key={p.id} type="button" className="tarus-button tarus-button-secondary" onClick={() => void applyPreset(p.id).then(setDisplays)}>
@@ -187,6 +187,7 @@ export const Popup: React.FC<Props> = ({ config, newVersion }) => {
           ))}
         </div>
       </div>
+      </UygulamaKabugu>
     </div>
   );
 };

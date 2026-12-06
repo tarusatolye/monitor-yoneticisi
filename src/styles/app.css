@@ -11,6 +11,8 @@
   --pm-popup-azami: 880px;      /* sabit üst sınır: 100vh KULLANILMAZ (pencereyi kırpar) */
   --pm-kontrol-h: 28px;
   --pm-yan-genislik: 190px;
+  /* Uygulama rengi (marka.json: monitor-yoneticisi.renk). Kit, ana pencere ve Ayarlar'da --accent'i buna bağlar. */
+  --uygulama-renk: #2C7BE5;
   --pm-sicaklik-izi: linear-gradient(90deg, #ea580c 0%, #fbbf24 30%, #f8fafc 50%, #93c5fd 75%, #3b82f6 100%);
 }
 
@@ -45,11 +47,7 @@ a.link { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
 .tarus-kaydirici.temp-range::-moz-range-track { background: var(--pm-sicaklik-izi); }
 
 /* ---- Açılır pencere ---- */
-.pop {
-  width: var(--pm-popup-genislik); max-height: var(--pm-popup-azami); overflow-y: auto;
-  background: var(--yuzey-panel); border: 1px solid var(--bdr-2); border-radius: var(--r-lg);
-  padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3);
-}
+.pm-kabuk-kok { width: var(--pm-popup-genislik); max-height: var(--pm-popup-azami); overflow-y: auto; }
 .pop-row { display: flex; flex-direction: column; gap: var(--sp-2); }
 .pop-all { padding: var(--sp-1) var(--sp-1) var(--sp-3); border-bottom: 1px solid var(--bdr-1); }
 .pop-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
@@ -80,7 +78,6 @@ a.link { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
 .chip.active { background: var(--accent); border-color: var(--accent); color: var(--tarus-onay-isaret, #fff); }
 .pop-note { font-size: var(--fs-xs); color: var(--muted); }
 .pop-reset { align-self: flex-start; }
-.pop-empty { padding: var(--sp-5); text-align: center; color: var(--muted); }
 .pop-modes { display: flex; flex-direction: column; gap: var(--sp-2); }
 .pop-modes-head {
   display: flex; align-items: center; justify-content: space-between;

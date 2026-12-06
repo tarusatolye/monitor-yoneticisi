@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Play, Plus, Trash2 } from "lucide-react";
+import { CalendarX, MonitorOff, Play, Plus, Trash2, AppWindow } from "lucide-react";
 import {
   applyPreset, getAppInfo, getDisplays, openUrl, saveAppRules, saveDisplayProfile, savePresets, saveSchedules, updateSettings
 } from "../api/tauri";
@@ -10,7 +10,7 @@ import {
   type Preset, type Schedule, type ThemeId
 } from "../types/app";
 import {
-  Anahtar, AyarBolumu, AyarlarSayfasi, AyarSatiri, Dugme, GenelBolumu, GuncellemeKarti, HakkindaBolumu, Secim, SimgeDugmesi,
+  Anahtar, AyarBolumu, BosDurum, AyarlarSayfasi, AyarSatiri, Dugme, GenelBolumu, GuncellemeKarti, HakkindaBolumu, Secim, SimgeDugmesi,
   TemaBolumu
 } from "./ayarlar";
 
@@ -128,7 +128,7 @@ export const SettingsView: React.FC<Props> = ({ config, reload }) => {
 
 const Displays: React.FC<{ lang: Lang; displays: DisplayInfo[]; setDisplays: (d: DisplayInfo[]) => void; config: Config }> = ({ lang, displays, setDisplays, config }) => (
   <>
-    {displays.length === 0 && <AyarBolumu><AyarSatiri etiket={t(lang, "noDisplays")} /></AyarBolumu>}
+    {displays.length === 0 && <BosDurum simge={MonitorOff} baslik={t(lang, "noDisplaysTitle")} aciklama={t(lang, "noDisplays")} />}
     {displays.map((d) => (
       <DisplayCard key={d.id} d={d} lang={lang} config={config} setDisplays={setDisplays} />
     ))}
@@ -250,7 +250,7 @@ const Schedules: React.FC<{ config: Config; displays: DisplayInfo[]; reload: () 
   return (
     <>
       <div className="tarus-ayar-satir-aciklama">{t(lang, "schedulesDesc")}</div>
-      {items.length === 0 && <AyarBolumu><AyarSatiri etiket={t(lang, "noSchedules")} /></AyarBolumu>}
+      {items.length === 0 && <BosDurum simge={CalendarX} baslik={t(lang, "noSchedulesTitle")} aciklama={t(lang, "noSchedules")} />}
       {items.map((s) => (
         <AyarBolumu key={s.id}>
           <AyarSatiri etiket={t(lang, "time")}>
@@ -282,7 +282,7 @@ const Rules: React.FC<{ config: Config; displays: DisplayInfo[]; info: AppInfo |
   return (
     <>
       <div className="tarus-ayar-satir-aciklama">{t(lang, "rulesDesc")}</div>
-      {items.length === 0 && <AyarBolumu><AyarSatiri etiket={t(lang, "noRules")} /></AyarBolumu>}
+      {items.length === 0 && <BosDurum simge={AppWindow} baslik={t(lang, "noRulesTitle")} aciklama={t(lang, "noRules")} />}
       {items.map((r) => (
         <AyarBolumu key={r.id}>
           <AyarSatiri etiket={t(lang, "tabRules")} aciklama={hint}>
