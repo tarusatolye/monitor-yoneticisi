@@ -146,12 +146,21 @@ html.theme-modern, html.theme-sage, html.theme-sand { --kabuk-vurgu-yazi: color-
   border: var(--ayar-cizgi) solid var(--bdr-1); border-radius: var(--r-md); background: var(--input-bg); color: var(--text);
   font-size: var(--fs-sm); cursor: pointer;
 }
+.tarus-ayar-tema > svg { flex-shrink: 0; color: var(--muted); }
 .tarus-ayar-tema.is-aktif { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.tarus-ayar-tema-nokta {
-  width: var(--sp-3); height: var(--sp-3); flex-shrink: 0; border-radius: var(--r-pill);
-  border: var(--ayar-cizgi) solid var(--bdr-2); background: var(--accent);
+.tarus-ayar-tema.is-aktif > svg { color: var(--accent); }
+.tarus-ayar-tema-karo {
+  display: inline-flex; width: var(--sp-5); height: var(--sp-4); flex-shrink: 0; overflow: hidden;
+  border-radius: var(--r-xs); border: var(--ayar-cizgi) solid var(--bdr-2); background: var(--bg);
 }
-.tarus-ayar-tema-nokta.is-sistem { background: var(--muted); }
+.tarus-ayar-tema-kart { width: 50%; height: 100%; background: var(--card); }
+.tarus-ayar-tema-sag {
+  width: 50%; height: 100%; display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: calc(var(--sp-1) / 2);
+}
+.tarus-ayar-tema-sag > i { display: block; width: var(--sp-2); height: calc(var(--sp-1) / 2); border-radius: var(--r-pill); background: var(--accent); }
+.tarus-ayar-tema-karo.is-sistem .tarus-ayar-tema-kart { background: var(--text); }
+.tarus-ayar-tema-karo.is-sistem .tarus-ayar-tema-sag > i { background: var(--muted); }
 
 /* ---- Hakkında ---- */
 .tarus-ayar-kimlik { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-2) 0 var(--sp-3); }
