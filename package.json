@@ -16,7 +16,8 @@
     "surum-kontrol": "node scripts/surum-esitle.cjs --kontrol",
     "version": "node scripts/surum-esitle.cjs && git add src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock",
     "prebuild": "node scripts/surum-esitle.cjs --kontrol",
-    "test": "node --test test/surum-esitle.test.cjs"
+    "test": "node --test test/surum-esitle.test.cjs",
+    "denetim": "node scripts/denetim.mjs ."
   },
   "dependencies": {
     "@tauri-apps/api": "^2.2.0",
