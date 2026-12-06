@@ -338,7 +338,7 @@ html.platform-mac .tarus-kabuk.is-sistem { border-radius: var(--r-md); }
   --durum-iyi: var(--success);
   /* Ekran yakalama kaplaması ve anotasyon paleti (yalnız kitte tanımlanır) */
   --veri-kaplama-zemin: #000;
-  --veri-kaplama-karartma: color-mix(in srgb, #000 45%, transparent);
+  --veri-kaplama-karartma: color-mix(in srgb, #000 58%, transparent);
   --veri-kaplama-hud: color-mix(in srgb, #000 70%, transparent);
   --veri-kaplama-metin: color-mix(in srgb, #000 25%, transparent);
   --veri-kaplama-acik: #fff;
