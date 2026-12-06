@@ -350,12 +350,19 @@ html.platform-mac .tarus-kabuk.is-sistem { border-radius: var(--r-md); }
   --veri-palet-0: #ef4444;
   --veri-palet-1: #f97316;
   --veri-palet-2: #facc15;
-  --veri-palet-3: #22c55e;
-  --veri-palet-4: #06b6d4;
-  --veri-palet-5: #3b82f6;
-  --veri-palet-6: #a855f7;
-  --veri-palet-7: #ffffff;
-  --veri-palet-8: #111827;
+  --veri-palet-3: #ec4899;
+  --veri-palet-4: #22c55e;
+  --veri-palet-5: #14b8a6;
+  --veri-palet-6: #06b6d4;
+  --veri-palet-7: #3b82f6;
+  --veri-palet-8: #6366f1;
+  --veri-palet-9: #a855f7;
+  --veri-palet-10: #991b1b;
+  --veri-palet-11: #166534;
+  --veri-palet-12: #ffffff;
+  --veri-palet-13: #d1d5db;
+  --veri-palet-14: #6b7280;
+  --veri-palet-15: #000000;
 }
 .tarus-kaydirici.is-iz-sicaklik::-webkit-slider-runnable-track { background: var(--kaydirici-iz-sicaklik); }
 .tarus-kaydirici.is-iz-sicaklik::-moz-range-track { background: var(--kaydirici-iz-sicaklik); }
