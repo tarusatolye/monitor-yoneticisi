@@ -327,6 +327,26 @@ html.platform-mac .tarus-kabuk.is-sistem { border-radius: var(--r-md); }
   --durum-dusuk: var(--danger);
   --durum-uyari: var(--warning);
   --durum-iyi: var(--success);
+  /* Ekran yakalama kaplaması ve anotasyon paleti (yalnız kitte tanımlanır) */
+  --veri-kaplama-zemin: #000;
+  --veri-kaplama-karartma: color-mix(in srgb, #000 45%, transparent);
+  --veri-kaplama-hud: color-mix(in srgb, #000 70%, transparent);
+  --veri-kaplama-metin: color-mix(in srgb, #000 25%, transparent);
+  --veri-kaplama-acik: #fff;
+  --veri-kaplama-koyu: #000;
+  --veri-kaplama-pencere: color-mix(in srgb, #fff 10%, transparent);
+  --veri-kaplama-metin-2: 20px;
+  --veri-kaplama-metin-4: 26px;
+  --veri-kaplama-metin-8: 38px;
+  --veri-palet-0: #ef4444;
+  --veri-palet-1: #f97316;
+  --veri-palet-2: #facc15;
+  --veri-palet-3: #22c55e;
+  --veri-palet-4: #06b6d4;
+  --veri-palet-5: #3b82f6;
+  --veri-palet-6: #a855f7;
+  --veri-palet-7: #ffffff;
+  --veri-palet-8: #111827;
 }
 .tarus-kaydirici.is-iz-sicaklik::-webkit-slider-runnable-track { background: var(--kaydirici-iz-sicaklik); }
 .tarus-kaydirici.is-iz-sicaklik::-moz-range-track { background: var(--kaydirici-iz-sicaklik); }
