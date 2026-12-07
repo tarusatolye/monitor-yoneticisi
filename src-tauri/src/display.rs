@@ -206,7 +206,10 @@ pub fn read_hw(id: &str, mode: Mode, n: &plat::Native) -> HwReading {
     match mode {
         Mode::Builtin => r.builtin = plat::builtin_get(n),
         Mode::Ddc => {
-            r.brightness = plat::ddc_get(n, VCP_BRIGHTNESS);
+            r.brightness = plat::ddc_get(n, VCP_BRIGHTNESS).or_else(|| {
+                std::thread::sleep(std::time::Duration::from_millis(80));
+                plat::ddc_get(n, VCP_BRIGHTNESS)
+            });
             if r.brightness.is_none() {
                 r.ddc_failed = true;
             } else {
@@ -224,8 +227,8 @@ fn apply_reading(d: &mut Display, r: HwReading) {
     if let Some(b) = r.builtin {
         d.brightness = b;
     }
-    if r.ddc_failed {
-        d.mode = Mode::Software; // DDC yanıtı yok → yazılımsal yedek
+    if r.ddc_failed && !d.has_contrast && d.supported_inputs.is_none() {
+        d.mode = Mode::Software; // İlk DDC yanıtı yok → yazılımsal yedek (geçici I2C hatasında mevcut DDC'yi düşürme)
     }
     if let Some((cur, max)) = r.brightness {
         d.bright_max = max.max(1);
@@ -494,9 +497,15 @@ impl Manager {
     }
 
     pub fn set_temperature_idx(&mut self, idx: usize, kelvin: i32) {
+        let prev = self.displays[idx].temperature;
         self.displays[idx].temperature = kelvin.clamp(TEMP_MIN, TEMP_MAX);
         self.persist(idx);
-        self.apply_gamma_idx(idx);
+        if prev != 6500 && self.displays[idx].temperature == 6500 && self.displays[idx].mode != Mode::Software {
+            plat::restore_gamma();
+            self.apply_all_gamma();
+        } else {
+            self.apply_gamma_idx(idx);
+        }
     }
 
     pub fn set_brightness(&mut self, id: &str, v: i32) {
@@ -523,6 +532,18 @@ impl Manager {
         self.save_debounced();
     }
 
+    /// Donanımdan okunan gerçek giriş kaynağıyla durumu eşitler; değiştiyse `true` döner.
+    pub fn sync_input(&mut self, id: &str, actual: i32) -> bool {
+        let Some(idx) = self.index_of(id) else { return false };
+        if self.displays[idx].input_code == actual {
+            return false;
+        }
+        self.displays[idx].input_code = actual;
+        self.profile_mut(id).last_input = actual;
+        self.save_debounced();
+        true
+    }
+
     pub fn reset(&mut self, id: &str) {
         if let Some(i) = self.index_of(id) {
             self.set_brightness_idx(i, 80);
@@ -541,6 +562,10 @@ impl Manager {
 
     pub fn apply_gamma_idx(&self, idx: usize) {
         let d = &self.displays[idx];
+        // Varsayılan 6500K ve donanımsal parlaklıkta ColorSync/TrueTone/HDR eğrisini ezme
+        if d.mode != Mode::Software && d.temperature == 6500 {
+            return;
+        }
         let (r, g, b) = color::kelvin_to_rgb(d.temperature as f64);
         let scale = if d.mode == Mode::Software {
             (d.brightness as f64 / 100.0).max(plat::MIN_SOFT_SCALE)

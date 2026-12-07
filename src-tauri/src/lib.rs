@@ -85,9 +85,36 @@ fn set_temperature(st: State<AppState>, id: String, value: i32) {
     st.mgr.lock().unwrap().set_temperature(&id, value);
 }
 
+static INPUT_VERIFY_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 #[tauri::command]
-fn set_input(st: State<AppState>, id: String, code: i32) {
-    st.mgr.lock().unwrap().set_input(&id, code);
+fn set_input(app: AppHandle, st: State<AppState>, id: String, code: i32) {
+    let native = {
+        let mut m = st.mgr.lock().unwrap();
+        m.set_input(&id, code);
+        m.displays
+            .iter()
+            .find(|d| d.id == id && d.mode == display::Mode::Ddc)
+            .map(|d| d.native.clone())
+    };
+    if let Some(native) = native {
+        let seq = INPUT_VERIFY_SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+        let mgr = st.mgr.clone();
+        std::thread::spawn(move || {
+            for wait_ms in [1500_u64, 2500_u64] {
+                std::thread::sleep(Duration::from_millis(wait_ms));
+                if INPUT_VERIFY_SEQ.load(std::sync::atomic::Ordering::SeqCst) != seq {
+                    return;
+                }
+                let Some((cur, _)) = plat::ddc_get(&native, display::VCP_INPUT) else { continue };
+                let actual = cur & 0xFF;
+                let changed = mgr.lock().unwrap().sync_input(&id, actual);
+                if changed {
+                    let _ = app.emit("displays-changed", ());
+                }
+            }
+        });
+    }
 }
 
 #[tauri::command]

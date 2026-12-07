@@ -1,7 +1,7 @@
 {
   "name": "monitor-yoneticisi",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Monitör Yöneticisi — macOS ve Windows için ekran parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı yöneticisi",
   "author": "Tarus <yazilim@tarus.tr>",
   "license": "MIT",

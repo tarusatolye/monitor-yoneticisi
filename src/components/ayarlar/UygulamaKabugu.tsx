@@ -46,11 +46,13 @@ export const UygulamaKabugu: FC<UygulamaKabuguProps> = ({
   const ac = (url: string) => (onBaglanti ? onBaglanti(url) : window.open(url, '_blank', 'noopener'));
   return (
   <div className={`tarus-kabuk is-${kip}${sistemli ? ' is-sistem' : ''} ${className}`.trim()}>
-    <header className="tarus-kabuk-baslik">
-      <div className="tarus-kabuk-marka-simge">{simge}</div>
-      <div className="tarus-kabuk-marka-ad">{uygulama}</div>
-      {baslikSag && <div className="tarus-kabuk-baslik-sag">{baslikSag}</div>}
-    </header>
+    {(kip === 'kompakt' || baslikSag) && (
+      <header className="tarus-kabuk-baslik">
+        <div className="tarus-kabuk-marka-simge">{simge}</div>
+        <div className="tarus-kabuk-marka-ad">{uygulama}</div>
+        {baslikSag && <div className="tarus-kabuk-baslik-sag">{baslikSag}</div>}
+      </header>
+    )}
     {arac && <div className="tarus-kabuk-arac">{arac}</div>}
     <div className="tarus-kabuk-govde">
       {yan && kip === 'tam' && <aside className="tarus-kabuk-yan">{yan}</aside>}
