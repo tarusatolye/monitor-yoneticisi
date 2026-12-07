@@ -138,7 +138,7 @@ pub fn tray_step_brightness(app: &AppHandle, delta: i32) {
         m.step_brightness(delta)
     };
     let _ = app.emit("displays-changed", ());
-    let tip = format!("Monitör Yöneticisi · %{}", avg.clamp(0, 100));
+    let tip = format!("tMonitor · %{}", avg.clamp(0, 100));
     #[cfg(target_os = "macos")]
     let seq = TRAY_TITLE_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
     let a2 = app.clone();

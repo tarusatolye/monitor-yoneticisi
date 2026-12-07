@@ -1,7 +1,7 @@
 import type { LanguageId } from "./types/app";
 
 const TR: Record<string, string> = {
-  appTitle: "Monitör Yöneticisi",
+  appTitle: "tMonitor",
   allDisplays: "Tüm Ekranlar",
   brightness: "Parlaklık",
   contrast: "Kontrast",
@@ -98,7 +98,7 @@ const TR: Record<string, string> = {
 };
 
 const EN: Record<string, string> = {
-  appTitle: "Monitör Yöneticisi",
+  appTitle: "tMonitor",
   allDisplays: "All Displays",
   brightness: "Brightness",
   contrast: "Contrast",

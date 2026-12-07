@@ -1,7 +1,7 @@
 [package]
 name = "monitor-yoneticisi"
-version = "0.1.3"
-description = "Monitör Yöneticisi - macOS ve Windows için ekran parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı yöneticisi"
+version = "0.1.4"
+description = "tMonitor — macOS ve Windows için ekran parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı yöneticisi"
 authors = ["Tarus <yazilim@tarus.tr>"]
 license = "MIT"
 edition = "2021"

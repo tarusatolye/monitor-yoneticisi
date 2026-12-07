@@ -1,11 +1,11 @@
-# Monitör Yöneticisi Kullanım Sözleşmesi ve Sorumluluk Reddi
+# tMonitor Kullanım Sözleşmesi ve Sorumluluk Reddi
 
 Sürüm: 0.1.0 · Son güncelleme: 03.12.2026 · Yayımlayan: tarusatolye (Tarus) · İletişim: yazilim@tarus.tr
 
 > Bu metin bir taslaktır ve hukuki tavsiye değildir. Yayımlamadan önce bir avukata incelettirmeniz önerilir.
 
 ## 1. Kabul
-Monitör Yöneticisi uygulamasını (bundan sonra "Uygulama") indirerek, kurarak veya kullanarak bu sözleşmeyi kabul etmiş olursunuz. Kabul etmiyorsanız Uygulamayı kullanmayın ve kaldırın.
+tMonitor uygulamasını (bundan sonra "Uygulama") indirerek, kurarak veya kullanarak bu sözleşmeyi kabul etmiş olursunuz. Kabul etmiyorsanız Uygulamayı kullanmayın ve kaldırın.
 
 ## 2. Lisans ve Kullanım Hakkı
 - Uygulama, depodaki `LICENSE` dosyasında belirtilen lisans koşullarıyla sunulur. Bu sözleşme ile `LICENSE` arasında çelişki olursa `LICENSE` geçerlidir.
@@ -13,7 +13,7 @@ Monitör Yöneticisi uygulamasını (bundan sonra "Uygulama") indirerek, kurarak
 - "Tarus" adı, logosu ve imzası tarusatolye'ye aittir; izinsiz başkasına ait gibi kullanılamaz.
 
 ## 3. Uygulamaya Özgü Uyarılar
-- Monitör Yöneticisi; ekran parlaklığı, kontrast ve renk sıcaklığını DDC/CI, WMI (Windows), DisplayServices (macOS) ve gamma yöntemleriyle değiştirir. Bazı monitörler/sürücüler bu komutlara beklenmedik tepki verebilir (ekranın aşırı karanlık/aydınlık olması, renk bozulması, ayarların monitörde kalıcı değişmesi gibi).
+- tMonitor; ekran parlaklığı, kontrast ve renk sıcaklığını DDC/CI, WMI (Windows), DisplayServices (macOS) ve gamma yöntemleriyle değiştirir. Bazı monitörler/sürücüler bu komutlara beklenmedik tepki verebilir (ekranın aşırı karanlık/aydınlık olması, renk bozulması, ayarların monitörde kalıcı değişmesi gibi).
 - Aşırı düşük parlaklık veya sıcak renk ayarları görmenizi zorlaştırabilir; ekranı görmenizi engelleyecek ayarları bilerek yapmayın. Sorun halinde monitörün fiziksel tuşlarından veya işletim sisteminin ekran ayarlarından fabrika değerine dönebilirsiniz.
 - Uzun süreli yüksek parlaklık kullanımı göz yorgunluğuna veya ekran ömrü kaybına yol açabilir; sağlık ve donanım sonuçları kullanıcıya aittir.
 - Film/oyun gibi modlar, renk doğruluğu gerektiren profesyonel işler için kalibrasyon yerine geçmez.

@@ -1,16 +1,16 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/afis-koyu.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/readme/afis-acik.svg">
-  <img alt="tarus Monitör Yöneticisi — macOS ve Windows" src="docs/readme/afis-koyu.svg" width="100%">
+  <img alt="tarus tMonitor — macOS ve Windows" src="docs/readme/afis-koyu.svg" width="100%">
 </picture>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/github/license/tarusatolye/monitor-yoneticisi?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=lisans"></a>
+  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/github/license/tarusatolye/tMonitor?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=lisans"></a>
   <img alt="Platform: macOS ve Windows" src="https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows-c8b89a?style=flat-square&labelColor=0c0b0a">
-  <a href="https://github.com/tarusatolye/monitor-yoneticisi/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/tarusatolye/monitor-yoneticisi?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=s%C3%BCr%C3%BCm"></a>
+  <a href="https://github.com/tarusatolye/tMonitor/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/tarusatolye/tMonitor?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=s%C3%BCr%C3%BCm"></a>
 </p>
 
-**Monitör Yöneticisi**, macOS ve Windows 10/11 için harici ve dahili ekranların parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı (HDMI / DisplayPort / USB-C) ayarlarını menü çubuğundan ya da sistem tepsisinden yöneten, tek kod tabanlı (Tauri 2 · Rust + React/TypeScript) hafif bir masaüstü uygulamasıdır.
+**tMonitor**, macOS ve Windows 10/11 için harici ve dahili ekranların parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı (HDMI / DisplayPort / USB-C) ayarlarını menü çubuğundan ya da sistem tepsisinden yöneten, tek kod tabanlı (Tauri 2 · Rust + React/TypeScript) hafif bir masaüstü uygulamasıdır.
 
 <table>
   <tr>
@@ -37,20 +37,20 @@
 
 ### ◢ Kurulum
 
-[**Son sürümü indir →**](https://github.com/tarusatolye/monitor-yoneticisi/releases/latest)
+[**Son sürümü indir →**](https://github.com/tarusatolye/tMonitor/releases/latest)
 
 - **macOS:** indirdiğiniz paketi açıp uygulamayı *Uygulamalar* klasörüne sürükleyin. İmzasız bir sürümde Gatekeeper uyarı verirse uygulamaya sağ tıklayıp «Aç»ı seçin.
 - **Windows:** kurulum dosyasını çalıştırın. İmzasız bir sürümde SmartScreen uyarı verirse «Ek bilgi → Yine de çalıştır»ı seçin.
 
-Yeni sürümler `A.B.C` biçimindedir ve [Releases](https://github.com/tarusatolye/monitor-yoneticisi/releases) sayfasında yayımlanır; uygulamada Ayarlar → Güncellemeler bölümündeki «Güncellemeleri Denetle» ile yeni sürüm aranır.
+Yeni sürümler `A.B.C` biçimindedir ve [Releases](https://github.com/tarusatolye/tMonitor/releases) sayfasında yayımlanır; uygulamada Ayarlar → Güncellemeler bölümündeki «Güncellemeleri Denetle» ile yeni sürüm aranır.
 
 ### ◢ Komut satırı
 
 ```bash
 # macOS
-"Monitör Yöneticisi.app/Contents/MacOS/monitor-yoneticisi" --help
-"Monitör Yöneticisi.app/Contents/MacOS/monitor-yoneticisi" --probe
-"Monitör Yöneticisi.app/Contents/MacOS/monitor-yoneticisi" --self-test
+"tMonitor.app/Contents/MacOS/monitor-yoneticisi" --help
+"tMonitor.app/Contents/MacOS/monitor-yoneticisi" --probe
+"tMonitor.app/Contents/MacOS/monitor-yoneticisi" --self-test
 ```
 
 ```powershell
@@ -103,7 +103,7 @@ npm run tauri build                       # Windows: MSI / NSIS
 <details>
 <summary><b>English</b></summary>
 
-**Monitör Yöneticisi** (Monitor Manager) is a lightweight, single-codebase (Tauri 2 · Rust + React/TypeScript) utility for macOS and Windows 10/11. From the menu bar or system tray it controls brightness, contrast, color temperature and input source (HDMI / DisplayPort / USB-C) of external and built-in displays via DDC/CI, with a software-dimming fallback, modes, schedules and per-app rules. Settings stay on your computer. Get it from [Releases](https://github.com/tarusatolye/monitor-yoneticisi/releases/latest). MIT licensed.
+**tMonitor** (Monitor Manager) is a lightweight, single-codebase (Tauri 2 · Rust + React/TypeScript) utility for macOS and Windows 10/11. From the menu bar or system tray it controls brightness, contrast, color temperature and input source (HDMI / DisplayPort / USB-C) of external and built-in displays via DDC/CI, with a software-dimming fallback, modes, schedules and per-app rules. Settings stay on your computer. Get it from [Releases](https://github.com/tarusatolye/tMonitor/releases/latest). MIT licensed.
 
 </details>
 

@@ -24,7 +24,7 @@ const KNOWN_INPUTS: Array<[number, string]> = [
   [0x0f, "DisplayPort 1"], [0x10, "DisplayPort 2"], [0x11, "HDMI 1"], [0x12, "HDMI 2"], [0x1b, "USB-C"]
 ];
 
-const REPO = "https://github.com/tarusatolye/monitor-yoneticisi";
+const REPO = "https://github.com/tarusatolye/tMonitor";
 
 const UCUNCU_TARAF = [
   { ad: "Tauri", lisans: "Apache-2.0 / MIT", url: "https://github.com/tauri-apps/tauri" },
