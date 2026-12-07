@@ -7,6 +7,7 @@ pub mod state;
 mod tray_scroll;
 #[cfg(target_os = "macos")]
 mod tray_scroll_macos;
+pub mod tray_icon;
 
 #[cfg(target_os = "macos")]
 #[path = "macos.rs"]
@@ -33,7 +34,51 @@ struct AppState {
     mgr: Arc<Mutex<Manager>>,
     /// Tepsi simgesi dikdörtgeni (fiziksel px): x, y, w, h
     tray_rect: Mutex<Option<(f64, f64, f64, f64)>>,
+    tray_hovering: Mutex<bool>,
+    last_tray_visual: Mutex<Option<(usize, bool)>>,
     last_hidden: Mutex<Option<Instant>>,
+}
+
+fn compute_avg_brightness(m: &Manager) -> i32 {
+    let enabled: Vec<i32> = m.displays.iter().map(|d| d.brightness).collect();
+    if enabled.is_empty() {
+        80
+    } else {
+        (enabled.iter().sum::<i32>() as f64 / enabled.len() as f64).round() as i32
+    }
+}
+
+fn sync_tray_icon(app: &AppHandle, avg_brightness: i32) {
+    let light = {
+        #[cfg(target_os = "windows")]
+        {
+            plat::taskbar_is_light()
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            false
+        }
+    };
+    let rays = tray_icon::brightness_ray_count(avg_brightness);
+    let st = app.state::<AppState>();
+    let changed = {
+        let mut guard = st.last_tray_visual.lock().unwrap();
+        if *guard == Some((rays, light)) {
+            false
+        } else {
+            *guard = Some((rays, light));
+            true
+        }
+    };
+    if let Some(tray) = app.tray_by_id("main") {
+        let _ = tray.set_tooltip(Some(format!("Monitör Yöneticisi · {}%", avg_brightness.clamp(0, 100))));
+        if changed {
+            let img = tray_icon::render_brightness_tray_icon(avg_brightness, light);
+            let _ = tray.set_icon(Some(img));
+            #[cfg(target_os = "macos")]
+            let _ = tray.set_icon_as_template(true);
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -68,15 +113,23 @@ fn get_displays(st: State<AppState>) -> Vec<DisplayDto> {
 }
 
 #[tauri::command]
-fn refresh_displays(st: State<AppState>, read_hardware: bool) -> Vec<DisplayDto> {
+fn refresh_displays(app: AppHandle, st: State<AppState>, read_hardware: bool) -> Vec<DisplayDto> {
     let mut m = st.mgr.lock().unwrap();
     m.refresh(read_hardware);
-    m.snapshot()
+    let avg = compute_avg_brightness(&m);
+    let snap = m.snapshot();
+    drop(m);
+    sync_tray_icon(&app, avg);
+    snap
 }
 
 #[tauri::command]
-fn set_brightness(st: State<AppState>, id: String, value: i32) {
-    st.mgr.lock().unwrap().set_brightness(&id, value);
+fn set_brightness(app: AppHandle, st: State<AppState>, id: String, value: i32) {
+    let mut m = st.mgr.lock().unwrap();
+    m.set_brightness(&id, value);
+    let avg = compute_avg_brightness(&m);
+    drop(m);
+    sync_tray_icon(&app, avg);
 }
 
 #[tauri::command]
@@ -143,6 +196,7 @@ pub fn tray_step_brightness(app: &AppHandle, delta: i32) {
     let seq = TRAY_TITLE_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
     let a2 = app.clone();
     let _ = app.run_on_main_thread(move || {
+        sync_tray_icon(&a2, avg);
         if let Some(tray) = a2.tray_by_id("main") {
             let _ = tray.set_tooltip(Some(&tip));
             #[cfg(target_os = "macos")]
@@ -202,26 +256,38 @@ fn set_shortcut(app: AppHandle, st: State<AppState>, action: String, shortcut: S
 }
 
 #[tauri::command]
-fn set_all_brightness(st: State<AppState>, value: i32) -> Vec<DisplayDto> {
+fn set_all_brightness(app: AppHandle, st: State<AppState>, value: i32) -> Vec<DisplayDto> {
     let mut m = st.mgr.lock().unwrap();
     m.apply_levels(state::ALL, Some(value), None, None);
-    m.snapshot()
+    let avg = compute_avg_brightness(&m);
+    let snap = m.snapshot();
+    drop(m);
+    sync_tray_icon(&app, avg);
+    snap
 }
 
 #[tauri::command]
-fn reset_display(st: State<AppState>, id: String) -> Vec<DisplayDto> {
+fn reset_display(app: AppHandle, st: State<AppState>, id: String) -> Vec<DisplayDto> {
     let mut m = st.mgr.lock().unwrap();
     m.reset(&id);
-    m.snapshot()
+    let avg = compute_avg_brightness(&m);
+    let snap = m.snapshot();
+    drop(m);
+    sync_tray_icon(&app, avg);
+    snap
 }
 
 #[tauri::command]
-fn apply_preset(st: State<AppState>, id: String) -> Vec<DisplayDto> {
+fn apply_preset(app: AppHandle, st: State<AppState>, id: String) -> Vec<DisplayDto> {
     let mut m = st.mgr.lock().unwrap();
     if let Some(p) = m.config.presets.iter().find(|p| p.id == id).cloned() {
         m.apply_preset(&p);
     }
-    m.snapshot()
+    let avg = compute_avg_brightness(&m);
+    let snap = m.snapshot();
+    drop(m);
+    sync_tray_icon(&app, avg);
+    snap
 }
 
 #[tauri::command]
@@ -425,19 +491,6 @@ fn rebuild_tray_menu(app: &AppHandle, lang: &str) {
     }
 }
 
-#[cfg(target_os = "windows")]
-fn tray_icon_bytes() -> &'static [u8] {
-    if plat::taskbar_is_light() {
-        include_bytes!("../icons/tray-dark.png")
-    } else {
-        include_bytes!("../icons/tray-white.png")
-    }
-}
-#[cfg(not(target_os = "windows"))]
-fn tray_icon_bytes() -> &'static [u8] {
-    include_bytes!("../icons/tray-template.png")
-}
-
 // ------------------------------------------------------------------ giriş noktası
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -474,7 +527,13 @@ pub fn run() {
                 })
                 .build(),
         )
-        .manage(AppState { mgr: mgr.clone(), tray_rect: Mutex::new(None), last_hidden: Mutex::new(None) })
+        .manage(AppState {
+            mgr: mgr.clone(),
+            tray_rect: Mutex::new(None),
+            tray_hovering: Mutex::new(false),
+            last_tray_visual: Mutex::new(None),
+            last_hidden: Mutex::new(None),
+        })
         .setup(move |app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
@@ -497,21 +556,32 @@ pub fn run() {
 
             let handle = app.handle().clone();
             let menu = build_menu(&handle, &lang)?;
+            let init_avg = compute_avg_brightness(&mgr.lock().unwrap());
+            let init_light = {
+                #[cfg(target_os = "windows")]
+                {
+                    plat::taskbar_is_light()
+                }
+                #[cfg(not(target_os = "windows"))]
+                {
+                    false
+                }
+            };
+            let init_img = tray_icon::render_brightness_tray_icon(init_avg, init_light);
+            *app.state::<AppState>().last_tray_visual.lock().unwrap() =
+                Some((tray_icon::brightness_ray_count(init_avg), init_light));
+
             let mut tray = TrayIconBuilder::with_id("main")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
-                .tooltip("Monitör Yöneticisi");
-            if let Ok(img) = tauri::image::Image::from_bytes(tray_icon_bytes()) {
-                #[cfg(target_os = "macos")]
-                {
-                    tray = tray.icon_templated(img);
-                }
-                #[cfg(not(target_os = "macos"))]
-                {
-                    tray = tray.icon(img);
-                }
-            } else if let Some(icon) = app.default_window_icon() {
-                tray = tray.icon(icon.clone());
+                .tooltip(format!("Monitör Yöneticisi · {}%", init_avg));
+            #[cfg(target_os = "macos")]
+            {
+                tray = tray.icon_templated(init_img);
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                tray = tray.icon(init_img);
             }
             tray.on_menu_event(|app, event| match event.id.as_ref() {
                 "open" => show_window(app, None),
@@ -520,16 +590,29 @@ pub fn run() {
                 _ => {}
             })
             .on_tray_icon_event(|tray, event| {
-                if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, rect, .. } = event {
-                    let app = tray.app_handle();
-                    let scale = app
-                        .get_webview_window("main")
-                        .and_then(|w| w.scale_factor().ok())
-                        .unwrap_or(1.0);
-                    let p = rect.position.to_physical::<f64>(scale);
-                    let s = rect.size.to_physical::<f64>(scale);
-                    *app.state::<AppState>().tray_rect.lock().unwrap() = Some((p.x, p.y, s.width, s.height));
-                    toggle_popup(app);
+                let app = tray.app_handle();
+                let scale = app
+                    .get_webview_window("main")
+                    .and_then(|w| w.scale_factor().ok())
+                    .unwrap_or(1.0);
+                match event {
+                    TrayIconEvent::Enter { rect, .. } | TrayIconEvent::Move { rect, .. } => {
+                        let p = rect.position.to_physical::<f64>(scale);
+                        let s = rect.size.to_physical::<f64>(scale);
+                        let st = app.state::<AppState>();
+                        *st.tray_rect.lock().unwrap() = Some((p.x, p.y, s.width, s.height));
+                        *st.tray_hovering.lock().unwrap() = true;
+                    }
+                    TrayIconEvent::Leave { .. } => {
+                        *app.state::<AppState>().tray_hovering.lock().unwrap() = false;
+                    }
+                    TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, rect, .. } => {
+                        let p = rect.position.to_physical::<f64>(scale);
+                        let s = rect.size.to_physical::<f64>(scale);
+                        *app.state::<AppState>().tray_rect.lock().unwrap() = Some((p.x, p.y, s.width, s.height));
+                        toggle_popup(app);
+                    }
+                    _ => {}
                 }
             })
             .build(app)?;
@@ -545,14 +628,20 @@ pub fn run() {
 
             // Açılışta liste hemen, DDC okumaları arka planda
             let h2 = handle.clone();
+            let mgr2 = mgr.clone();
             display::refresh_async(mgr.clone(), Arc::new(move || {
+                let avg = compute_avg_brightness(&mgr2.lock().unwrap());
+                sync_tray_icon(&h2, avg);
                 let _ = h2.emit("displays-changed", ());
             }));
 
             let h3 = handle.clone();
+            let mgr3 = mgr.clone();
             automation::start(
                 mgr.clone(),
                 Arc::new(move || {
+                    let avg = compute_avg_brightness(&mgr3.lock().unwrap());
+                    sync_tray_icon(&h3, avg);
                     let _ = h3.emit("displays-changed", ());
                 }),
             );
