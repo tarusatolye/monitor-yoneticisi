@@ -73,6 +73,8 @@ export const updateSettings = (settings: Settings): Promise<Settings> => {
   if (!isTauriRuntime()) { mockConfig = { ...mockConfig, settings }; return Promise.resolve(settings); }
   return invoke("update_settings", { settings });
 };
+export const setShortcut = (action: "bright_up" | "bright_down" | "popup", shortcut: string): Promise<Settings> =>
+  isTauriRuntime() ? invoke("set_shortcut", { action, shortcut }) : Promise.resolve(mockConfig.settings);
 export const savePresets = (presets: Preset[]) => isTauriRuntime() ? invoke<void>("save_presets", { presets }) : Promise.resolve();
 export const saveSchedules = (schedules: Schedule[]) => isTauriRuntime() ? invoke<void>("save_schedules", { schedules }) : Promise.resolve();
 export const saveAppRules = (rules: AppRule[]) => isTauriRuntime() ? invoke<void>("save_app_rules", { rules }) : Promise.resolve();

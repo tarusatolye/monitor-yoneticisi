@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { CalendarX, MonitorOff, Play, Plus, Trash2, AppWindow } from "lucide-react";
 import {
-  applyPreset, getAppInfo, getDisplays, onEventPayload, openUrl, saveAppRules, saveDisplayProfile, savePresets, saveSchedules, updateSettings
+  applyPreset, getAppInfo, getDisplays, onEventPayload, openUrl, saveAppRules, saveDisplayProfile, savePresets, saveSchedules, setShortcut, updateSettings
 } from "../api/tauri";
+import { KisayolKutusu } from "./KisayolKutusu";
 import { presetLabel, t } from "../i18n";
 import { checkForUpdate, downloadAndInstall, restart, type UpdateState } from "../updater";
 import {
@@ -108,7 +109,20 @@ export const SettingsView: React.FC<Props> = ({ config, reload }) => {
               giristeBaslat={s.startAtLogin}
               onGiristeBaslat={(v) => save({ ...s, startAtLogin: v })}
               ayarDosyasi={info?.configPath}
-              ek={info?.portable ? <AyarSatiri etiket={t(lang, "portableOn")} /> : undefined}
+              ek={
+                <>
+                  {info?.portable && <AyarSatiri etiket={t(lang, "portableOn")} />}
+                  <AyarSatiri etiket={t(lang, "shortcutBrightUp")}>
+                    <KisayolKutusu lang={lang} deger={s.shortcutBrightUp ?? ""} onDegis={async (k) => { await setShortcut("bright_up", k); reload(); }} />
+                  </AyarSatiri>
+                  <AyarSatiri etiket={t(lang, "shortcutBrightDown")}>
+                    <KisayolKutusu lang={lang} deger={s.shortcutBrightDown ?? ""} onDegis={async (k) => { await setShortcut("bright_down", k); reload(); }} />
+                  </AyarSatiri>
+                  <AyarSatiri etiket={t(lang, "shortcutPopup")}>
+                    <KisayolKutusu lang={lang} deger={s.shortcutPopup ?? ""} onDegis={async (k) => { await setShortcut("popup", k); reload(); }} />
+                  </AyarSatiri>
+                </>
+              }
             />
           }
         />

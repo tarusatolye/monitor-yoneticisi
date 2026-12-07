@@ -71,6 +71,9 @@ export interface Settings {
   startAtLogin: boolean;
   autoUpdateCheck: boolean;
   lastUpdateCheck: number;
+  shortcutBrightUp?: string;
+  shortcutBrightDown?: string;
+  shortcutPopup?: string;
 }
 
 export interface Config {

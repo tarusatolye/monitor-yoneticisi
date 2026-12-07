@@ -544,6 +544,49 @@ impl Manager {
         true
     }
 
+    /// Giriş değişimi sonrası donanımdan okunan parlaklık ve kontrastı eşitler; değiştiyse `true` döner.
+    pub fn sync_levels(&mut self, id: &str, bright: Option<(i32, i32)>, contrast: Option<(i32, i32)>) -> bool {
+        let Some(idx) = self.index_of(id) else { return false };
+        let mut changed = false;
+        if let Some((cur, max)) = bright {
+            let max = max.max(1);
+            let p = pct(cur, max);
+            if self.displays[idx].bright_max != max || self.displays[idx].brightness != p {
+                self.displays[idx].bright_max = max;
+                self.displays[idx].brightness = p;
+                changed = true;
+            }
+        }
+        if let Some((cur, max)) = contrast {
+            let max = max.max(1);
+            let p = pct(cur, max);
+            if !self.displays[idx].has_contrast || self.displays[idx].contrast_max != max || self.displays[idx].contrast != p {
+                self.displays[idx].has_contrast = true;
+                self.displays[idx].contrast_max = max;
+                self.displays[idx].contrast = p;
+                changed = true;
+            }
+        }
+        if changed {
+            self.persist(idx);
+        }
+        changed
+    }
+
+    /// Tüm ekranların parlaklığını `delta` kadar değiştirir; ortalama yeni parlaklığı döner.
+    pub fn step_brightness(&mut self, delta: i32) -> i32 {
+        if self.displays.is_empty() {
+            return 0;
+        }
+        let mut sum = 0i32;
+        for i in 0..self.displays.len() {
+            let next = (self.displays[i].brightness + delta).clamp(0, 100);
+            self.set_brightness_idx(i, next);
+            sum += next;
+        }
+        (sum as f64 / self.displays.len() as f64).round() as i32
+    }
+
     pub fn reset(&mut self, id: &str) {
         if let Some(i) = self.index_of(id) {
             self.set_brightness_idx(i, 80);

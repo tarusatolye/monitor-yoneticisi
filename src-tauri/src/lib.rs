@@ -3,6 +3,10 @@ pub mod cli;
 pub mod color;
 pub mod display;
 pub mod state;
+#[cfg(target_os = "windows")]
+mod tray_scroll;
+#[cfg(target_os = "macos")]
+mod tray_scroll_macos;
 
 #[cfg(target_os = "macos")]
 #[path = "macos.rs"]
@@ -106,15 +110,95 @@ fn set_input(app: AppHandle, st: State<AppState>, id: String, code: i32) {
                 if INPUT_VERIFY_SEQ.load(std::sync::atomic::Ordering::SeqCst) != seq {
                     return;
                 }
-                let Some((cur, _)) = plat::ddc_get(&native, display::VCP_INPUT) else { continue };
-                let actual = cur & 0xFF;
-                let changed = mgr.lock().unwrap().sync_input(&id, actual);
+                let actual_in = plat::ddc_get(&native, display::VCP_INPUT).map(|(c, _)| c & 0xFF);
+                let bright = plat::ddc_get(&native, display::VCP_BRIGHTNESS);
+                let contrast = plat::ddc_get(&native, display::VCP_CONTRAST);
+                let mut m = mgr.lock().unwrap();
+                let mut changed = false;
+                if let Some(a) = actual_in {
+                    changed |= m.sync_input(&id, a);
+                }
+                changed |= m.sync_levels(&id, bright, contrast);
+                drop(m);
                 if changed {
                     let _ = app.emit("displays-changed", ());
                 }
             }
         });
     }
+}
+
+static TRAY_TITLE_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Tepsi kaydırması veya kısayol ile tüm ekranların parlaklığını `delta` kadar değiştirir.
+pub fn tray_step_brightness(app: &AppHandle, delta: i32) {
+    let avg = {
+        let Some(st) = app.try_state::<AppState>() else { return };
+        let Ok(mut m) = st.mgr.lock() else { return };
+        m.step_brightness(delta)
+    };
+    let _ = app.emit("displays-changed", ());
+    let tip = format!("Monitör Yöneticisi · %{}", avg.clamp(0, 100));
+    #[cfg(target_os = "macos")]
+    let seq = TRAY_TITLE_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+    let a2 = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(tray) = a2.tray_by_id("main") {
+            let _ = tray.set_tooltip(Some(&tip));
+            #[cfg(target_os = "macos")]
+            let _ = tray.set_title(Some(&format!("{}%", avg.clamp(0, 100))));
+        }
+    });
+    #[cfg(target_os = "macos")]
+    {
+        let a3 = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(1400));
+            if TRAY_TITLE_SEQ.load(std::sync::atomic::Ordering::Relaxed) == seq {
+                let a4 = a3.clone();
+                let _ = a3.run_on_main_thread(move || {
+                    if let Some(tray) = a4.tray_by_id("main") {
+                        let _ = tray.set_title(Some(""));
+                    }
+                });
+            }
+        });
+    }
+}
+
+fn register_shortcuts(app: &AppHandle, s: &Settings) -> Result<(), String> {
+    use tauri_plugin_global_shortcut::GlobalShortcutExt;
+    let gs = app.global_shortcut();
+    let _ = gs.unregister_all();
+    for val in [&s.shortcut_bright_up, &s.shortcut_bright_down, &s.shortcut_popup] {
+        let k = val.trim();
+        if !k.is_empty() {
+            gs.register(k).map_err(|e| format!("{k}: {e}"))?;
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn set_shortcut(app: AppHandle, st: State<AppState>, action: String, shortcut: String) -> Result<Settings, String> {
+    let mut m = st.mgr.lock().unwrap();
+    let eski = m.config.settings.clone();
+    let mut yeni = eski.clone();
+    match action.as_str() {
+        "bright_up" => yeni.shortcut_bright_up = shortcut,
+        "bright_down" => yeni.shortcut_bright_down = shortcut,
+        "popup" => yeni.shortcut_popup = shortcut,
+        _ => return Err("bilinmeyen kısayol eylemi".into()),
+    }
+    if let Err(e) = register_shortcuts(&app, &yeni) {
+        let _ = register_shortcuts(&app, &eski);
+        return Err(e);
+    }
+    m.config.settings = yeni.clone();
+    m.save();
+    drop(m);
+    let _ = app.emit("config-changed", ());
+    Ok(yeni)
 }
 
 #[tauri::command]
@@ -368,6 +452,28 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, sc, event| {
+                    if event.state != tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        return;
+                    }
+                    let Some(st) = app.try_state::<AppState>() else { return };
+                    let s = st.mgr.lock().unwrap().config.settings.clone();
+                    let matches = |cfg_sc: &str| {
+                        let c = cfg_sc.trim();
+                        !c.is_empty() && c.parse::<tauri_plugin_global_shortcut::Shortcut>().map(|p| p == *sc).unwrap_or(false)
+                    };
+                    if matches(&s.shortcut_bright_up) {
+                        tray_step_brightness(app, 5);
+                    } else if matches(&s.shortcut_bright_down) {
+                        tray_step_brightness(app, -5);
+                    } else if matches(&s.shortcut_popup) {
+                        toggle_popup(app);
+                    }
+                })
+                .build(),
+        )
         .manage(AppState { mgr: mgr.clone(), tray_rect: Mutex::new(None), last_hidden: Mutex::new(None) })
         .setup(move |app| {
             #[cfg(target_os = "macos")]
@@ -428,6 +534,15 @@ pub fn run() {
             })
             .build(app)?;
 
+            #[cfg(target_os = "windows")]
+            tray_scroll::baslat(handle.clone());
+            #[cfg(target_os = "macos")]
+            tray_scroll_macos::baslat(handle.clone());
+            {
+                let s = mgr.lock().unwrap().config.settings.clone();
+                let _ = register_shortcuts(&handle, &s);
+            }
+
             // Açılışta liste hemen, DDC okumaları arka planda
             let h2 = handle.clone();
             display::refresh_async(mgr.clone(), Arc::new(move || {
@@ -476,6 +591,7 @@ pub fn run() {
             save_schedules,
             save_app_rules,
             save_display_profile,
+            set_shortcut,
             resize_popup,
             open_settings,
             open_url,

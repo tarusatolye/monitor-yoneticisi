@@ -85,7 +85,16 @@ const TR: Record<string, string> = {
   restartNow: "Yeniden Başlat",
   updateError: "Güncelleme denetlenemedi.",
   updateBanner: "Yeni sürüm var: {v}",
-  updates: "Güncellemeler"
+  updates: "Güncellemeler",
+  shortcuts: "Kısayollar",
+  shortcutBrightUp: "Parlaklığı Artır (+%5)",
+  shortcutBrightDown: "Parlaklığı Azalt (-%5)",
+  shortcutPopup: "Açılır Pencereyi Aç/Kapat",
+  shortcutListen: "Tuşa basın…",
+  shortcutOff: "Atanmadı",
+  shortcutChange: "Değiştir",
+  shortcutClear: "Temizle",
+  shortcutError: "Kısayol atanamadı: "
 };
 
 const EN: Record<string, string> = {
@@ -173,7 +182,16 @@ const EN: Record<string, string> = {
   restartNow: "Restart",
   updateError: "Could not check for updates.",
   updateBanner: "New version available: {v}",
-  updates: "Updates"
+  updates: "Updates",
+  shortcuts: "Shortcuts",
+  shortcutBrightUp: "Increase Brightness (+5%)",
+  shortcutBrightDown: "Decrease Brightness (-5%)",
+  shortcutPopup: "Toggle Popup",
+  shortcutListen: "Press keys…",
+  shortcutOff: "Not set",
+  shortcutChange: "Change",
+  shortcutClear: "Clear",
+  shortcutError: "Could not set shortcut: "
 };
 
 export function t(lang: LanguageId, key: string): string {

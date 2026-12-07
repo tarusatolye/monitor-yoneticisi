@@ -131,6 +131,9 @@ pub struct Settings {
     pub auto_update_check: bool,
     /// Son otomatik denetimin zamanı (ms, Unix); 0 = hiç.
     pub last_update_check: u64,
+    pub shortcut_bright_up: String,
+    pub shortcut_bright_down: String,
+    pub shortcut_popup: String,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -140,6 +143,9 @@ impl Default for Settings {
             start_at_login: false,
             auto_update_check: true,
             last_update_check: 0,
+            shortcut_bright_up: String::new(),
+            shortcut_bright_down: String::new(),
+            shortcut_popup: String::new(),
         }
     }
 }
