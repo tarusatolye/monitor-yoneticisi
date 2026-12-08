@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/afis-koyu.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/readme/afis-acik.svg">
-  <img alt="tarus tMonitor — macOS ve Windows" src="docs/readme/afis-koyu.svg" width="100%">
+  <img alt="tMonitor — macOS ve Windows" src="docs/readme/afis-koyu.svg" width="100%">
 </picture>
 
 <p align="center">
@@ -103,7 +103,7 @@ npm run tauri build                       # Windows: MSI / NSIS
 <details>
 <summary><b>English</b></summary>
 
-**tMonitor** (Monitor Manager) is a lightweight, single-codebase (Tauri 2 · Rust + React/TypeScript) utility for macOS and Windows 10/11. From the menu bar or system tray it controls brightness, contrast, color temperature and input source (HDMI / DisplayPort / USB-C) of external and built-in displays via DDC/CI, with a software-dimming fallback, modes, schedules and per-app rules. Settings stay on your computer. Get it from [Releases](https://github.com/tarusatolye/tMonitor/releases/latest). MIT licensed.
+**tMonitor** is a lightweight, single-codebase (Tauri 2 · Rust + React/TypeScript) utility for macOS and Windows 10/11. From the menu bar or system tray it controls brightness, contrast, color temperature and input source (HDMI / DisplayPort / USB-C) of external and built-in displays via DDC/CI, with a software-dimming fallback, modes, schedules and per-app rules. Settings stay on your computer. Get it from [Releases](https://github.com/tarusatolye/tMonitor/releases/latest). MIT licensed.
 
 </details>
 
