@@ -363,6 +363,7 @@ pub fn apply_gamma(n: &Native, r: f64, g: f64, b: f64) {
     let bt = crate::color::ramp(b);
     unsafe { CGSetDisplayTransferByTable(n.cg_id, 256, rt.as_ptr(), gt.as_ptr(), bt.as_ptr()) };
 }
+pub fn clear_stale_dim(_: &Native) {}
 pub fn restore_gamma() {
     unsafe { CGDisplayRestoreColorSyncSettings() };
 }

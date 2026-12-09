@@ -23,7 +23,7 @@ use windows::Win32::System::Registry::{
 };
 use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
-use windows::Win32::UI::ColorSystem::SetDeviceGammaRamp;
+use windows::Win32::UI::ColorSystem::{GetDeviceGammaRamp, SetDeviceGammaRamp};
 use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
 
 /// Windows gamma ramp'i çok koyu tabloları reddeder; yazılımsal karartma alt sınırı.
@@ -255,12 +255,21 @@ pub fn enumerate() -> Vec<RawDisplay> {
             name = edid_name(&dev_id).unwrap_or_default();
         }
         // DDC brightness okunabiliyor mu?
+        // Açılışta ya da uykudan dönüşte ilk okuma tutmayabilir: yazılımsal karartmaya düşmeden önce yeniden dene.
         let mut has_ddc = false;
         if handle != 0 {
-            let mut cur = 0u32;
-            let mut max = 0u32;
-            let ok = unsafe { GetVCPFeatureAndVCPFeatureReply(HANDLE(handle as *mut c_void), 0x10, None, &mut cur, Some(&mut max)) };
-            has_ddc = ok != 0 && max > 0;
+            for deneme in 0..3 {
+                if deneme > 0 {
+                    std::thread::sleep(std::time::Duration::from_millis(150));
+                }
+                let mut cur = 0u32;
+                let mut max = 0u32;
+                let ok = unsafe { GetVCPFeatureAndVCPFeatureReply(HANDLE(handle as *mut c_void), 0x10, None, &mut cur, Some(&mut max)) };
+                if ok != 0 && max > 0 {
+                    has_ddc = true;
+                    break;
+                }
+            }
         }
         let mut hw = if has_ddc { Mode::Ddc } else { Mode::Software };
         let mut builtin = false;
@@ -384,6 +393,35 @@ pub fn apply_gamma(n: &Native, r: f64, g: f64, b: f64) {
             let _ = SetDeviceGammaRamp(hdc, ramp.as_ptr() as *const c_void);
             let _ = DeleteDC(hdc);
         }
+    }
+}
+
+/// Önceki bir çalışmada bu uygulamanın bıraktığı düz (tüm kanallarda aynı oranlı) karartmayı siler.
+/// Gamma tablosu uygulama kapansa da ekranda kalır; donanım parlaklığına geçildiğinde eski kısıt görüntüyü
+/// sessizce loş tutardı. Kalibrasyon profili gibi doğrusal olmayan eğrilere dokunulmaz.
+pub fn clear_stale_dim(n: &Native) {
+    let dev = wide(&n.device);
+    let display = wide("DISPLAY");
+    unsafe {
+        let hdc = CreateDCW(PCWSTR(display.as_ptr()), PCWSTR(dev.as_ptr()), PCWSTR::null(), None);
+        if hdc.is_invalid() {
+            return;
+        }
+        let mut ramp = [[0u16; 256]; 3];
+        if GetDeviceGammaRamp(hdc, ramp.as_mut_ptr() as *mut c_void).as_bool() {
+            let top = ramp[0][255] as f64;
+            let scale = top / 65535.0;
+            let uniform = scale > 0.04
+                && scale < 0.995
+                && (0..256).all(|i| {
+                    let want = i as f64 / 255.0 * top;
+                    (0..3).all(|c| (ramp[c][i] as f64 - want).abs() <= 400.0)
+                });
+            if uniform {
+                apply_gamma(n, 1.0, 1.0, 1.0);
+            }
+        }
+        let _ = DeleteDC(hdc);
     }
 }
 

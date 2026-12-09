@@ -607,6 +607,7 @@ impl Manager {
         let d = &self.displays[idx];
         // Varsayılan 6500K ve donanımsal parlaklıkta ColorSync/TrueTone/HDR eğrisini ezme
         if d.mode != Mode::Software && d.temperature == 6500 {
+            plat::clear_stale_dim(&d.native);
             return;
         }
         let (r, g, b) = color::kelvin_to_rgb(d.temperature as f64);

@@ -71,7 +71,7 @@ fn sync_tray_icon(app: &AppHandle, avg_brightness: i32) {
         }
     };
     if let Some(tray) = app.tray_by_id("main") {
-        let _ = tray.set_tooltip(Some(format!("Monitör Yöneticisi · {}%", avg_brightness.clamp(0, 100))));
+        let _ = tray.set_tooltip(Some(format!("tMonitor · {}%", avg_brightness.clamp(0, 100))));
         if changed {
             let img = tray_icon::render_brightness_tray_icon(avg_brightness, light);
             let _ = tray.set_icon(Some(img));
@@ -538,6 +538,12 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
+            // Windows: kenarlıksız saydam popup'ta sistem gölgesi içeriğin çevresine beyaz çerçeve çiziyor.
+            #[cfg(target_os = "windows")]
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.set_shadow(false);
+            }
+
             // Tepsi popup'ı sistem stilinde: macOS popover vibrancy, Windows Mica (yedek Acrylic).
             // Efekt pencere gösterilmeden önce uygulanır (ilk açılışta flaş olmaz); CSS zemini şeffaf bırakır.
             if let Some(w) = app.get_webview_window("main") {
@@ -574,7 +580,7 @@ pub fn run() {
             let mut tray = TrayIconBuilder::with_id("main")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
-                .tooltip(format!("Monitör Yöneticisi · {}%", init_avg));
+                .tooltip(format!("tMonitor · {}%", init_avg));
             #[cfg(target_os = "macos")]
             {
                 tray = tray.icon_templated(init_img);
