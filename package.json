@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.4",
   "description": "tMonitor — macOS ve Windows için ekran parlaklık, kontrast, renk sıcaklığı ve giriş kaynağı yöneticisi",
-  "author": "Tarus <yazilim@tarus.tr>",
+  "author": "tarusatolye <yazilim@tarus.tr>",
   "license": "MIT",
   "type": "module",
   "scripts": {
