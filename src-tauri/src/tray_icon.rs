@@ -1,32 +1,34 @@
 use tauri::image::Image;
 
 pub fn brightness_ray_count(percent: i32) -> usize {
+    // Eşit aralıklı 0..8 ışın: yüzdeyle orantılı (%50 → 4, %75 → 6, %100 → 8). Işık yalnız %3 ve altında söner.
     let p = percent.clamp(0, 100);
-    if p <= 5 {
+    if p <= 3 {
         return 0;
     }
-    if p <= 20 {
-        return 1;
+    (((p as f32) * 8.0 / 100.0).round() as usize).clamp(1, 8)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::brightness_ray_count;
+
+    #[test]
+    fn rays_are_proportional() {
+        assert_eq!(brightness_ray_count(0), 0);
+        assert_eq!(brightness_ray_count(3), 0);
+        assert_eq!(brightness_ray_count(4), 1);
+        assert_eq!(brightness_ray_count(50), 4);
+        assert_eq!(brightness_ray_count(75), 6);
+        assert_eq!(brightness_ray_count(90), 7);
+        assert_eq!(brightness_ray_count(100), 8);
+        let mut prev = 0;
+        for p in 0..=100 {
+            let r = brightness_ray_count(p);
+            assert!(r >= prev && r <= 8);
+            prev = r;
+        }
     }
-    if p <= 35 {
-        return 2;
-    }
-    if p <= 50 {
-        return 3;
-    }
-    if p <= 65 {
-        return 4;
-    }
-    if p <= 80 {
-        return 5;
-    }
-    if p <= 90 {
-        return 6;
-    }
-    if p <= 96 {
-        return 7;
-    }
-    8
 }
 
 /// 32x32 anti-aliased RGBA dinamik güneş tepsi ikonu üretir (2x süper örnekleme).
