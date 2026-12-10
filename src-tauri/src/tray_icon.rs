@@ -1,12 +1,13 @@
 use tauri::image::Image;
 
 pub fn brightness_ray_count(percent: i32) -> usize {
-    // Eşit aralıklı 0..8 ışın: yüzdeyle orantılı (%50 → 4, %75 → 6, %100 → 8). Işık yalnız %3 ve altında söner.
+    // Daire dilimi mantığı: üst ışın dik, saat yönünde artar. İlk ışın ile son ışın aynı uçta olduğundan
+    // %25 = 3 ışın (çeyrek), %50 = 5 ışın (yarım daire), %75 = 7 ışın (üç çeyrek). Tek ışın (yalnız üstteki) %10'da başlar; %10'un altında güneş içi boş halkadır.
     let p = percent.clamp(0, 100);
-    if p <= 3 {
+    if p < 10 {
         return 0;
     }
-    (((p as f32) * 8.0 / 100.0).round() as usize).clamp(1, 8)
+    ((p as usize * 8) / 100 + 1).min(8)
 }
 
 #[cfg(test)]
@@ -14,13 +15,13 @@ mod tests {
     use super::brightness_ray_count;
 
     #[test]
-    fn rays_are_proportional() {
+    fn rays_follow_arc() {
         assert_eq!(brightness_ray_count(0), 0);
-        assert_eq!(brightness_ray_count(3), 0);
-        assert_eq!(brightness_ray_count(4), 1);
-        assert_eq!(brightness_ray_count(50), 4);
-        assert_eq!(brightness_ray_count(75), 6);
-        assert_eq!(brightness_ray_count(90), 7);
+        assert_eq!(brightness_ray_count(9), 0);
+        assert_eq!(brightness_ray_count(10), 1);
+        assert_eq!(brightness_ray_count(25), 3);
+        assert_eq!(brightness_ray_count(50), 5);
+        assert_eq!(brightness_ray_count(75), 7);
         assert_eq!(brightness_ray_count(100), 8);
         let mut prev = 0;
         for p in 0..=100 {
@@ -84,6 +85,7 @@ pub fn render_brightness_tray_icon(brightness_pct: i32, light_taskbar: bool) -> 
         let r_start = SZ as f32 * 0.29;
         let r_end = SZ as f32 * 0.455;
         let half_thick = SZ as f32 * 0.042;
+        // Işınlar üstten (dik) başlayıp saat yönünde artar: %25 = çeyrek daire (3 ışın), %50 = yarım daire (5), %75 = üç çeyrek (7), %88+ = tam daire.
         for i in 0..rays {
             let angle = -std::f32::consts::FRAC_PI_2
                 + (i as f32) * (std::f32::consts::TAU / 8.0);
