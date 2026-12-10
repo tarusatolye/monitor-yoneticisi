@@ -230,6 +230,9 @@ fn apply_reading(d: &mut Display, r: HwReading) {
     if r.ddc_failed && !d.has_contrast && d.supported_inputs.is_none() {
         d.mode = Mode::Software; // İlk DDC yanıtı yok → yazılımsal yedek (geçici I2C hatasında mevcut DDC'yi düşürme)
     }
+    if r.brightness.is_some() && d.mode == Mode::Software && !d.builtin {
+        d.mode = Mode::Ddc; // geç yanıt veren monitör: DDC'ye yükselt
+    }
     if let Some((cur, max)) = r.brightness {
         d.bright_max = max.max(1);
         d.brightness = pct(cur, max);
@@ -257,17 +260,35 @@ pub fn refresh_async(mgr: Arc<Mutex<Manager>>, notify: Arc<dyn Fn() + Send + Syn
         return;
     }
     std::thread::spawn(move || {
-        mgr.lock().unwrap().refresh(false);
+        // Gamma burada uygulanmaz: enumerate açılışta DDC'ye geç yanıt veren monitörü yazılımsal sanabilir ve
+        // kayıtlı parlaklığı donanımın üstüne gamma ile bir kez daha uygulayıp ekranı fazla karartır.
+        mgr.lock().unwrap().refresh_list_only();
         notify();
         let targets: Vec<(String, Mode, plat::Native)> = mgr
             .lock()
             .unwrap()
             .displays
             .iter()
-            .filter(|d| d.mode != Mode::Software)
-            .map(|d| (d.id.clone(), d.mode, d.native.clone()))
+            .filter(|d| d.mode != Mode::Software || !d.builtin)
+            .map(|d| (d.id.clone(), if d.mode == Mode::Software { Mode::Ddc } else { d.mode }, d.native.clone()))
             .collect();
-        let readings: Vec<(String, HwReading)> = targets.into_iter().map(|(id, m, n)| (id.clone(), read_hw(&id, m, &n))).collect();
+        // Açılışta/kurulum sonrası monitör DDC'ye hemen yanıt vermeyebilir. Okuma başarısızsa yazılımsal (gamma)
+        // karartmaya düşüp kayıtlı parlaklığı donanımın üstüne bir kez daha uygulamak ekranı fazla karartıyor:
+        // önce birkaç kez yeniden dene.
+        let readings: Vec<(String, HwReading)> = targets
+            .into_iter()
+            .map(|(id, m, n)| {
+                let mut r = read_hw(&id, m, &n);
+                for _ in 0..4 {
+                    if !r.ddc_failed {
+                        break;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(2500));
+                    r = read_hw(&id, m, &n);
+                }
+                (id, r)
+            })
+            .collect();
         {
             let mut m = mgr.lock().unwrap();
             for (id, r) in readings {
