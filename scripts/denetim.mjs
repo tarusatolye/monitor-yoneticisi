@@ -19,11 +19,11 @@ const buDosya = fileURLToPath(import.meta.url);
 function kitKoku() {
   const adaylar = [process.env.TARUS_KABUK, resolve(dirname(buDosya), '..')];
   let d = uygKlasor;
-  for (let i = 0; i < 6; i++) { adaylar.push(join(d, '_ozluk/ozluk/tarus-kabuk'), join(d, 'ozluk/tarus-kabuk')); d = dirname(d); }
+  for (let i = 0; i < 6; i++) { adaylar.push(join(d, 'kabuk'), join(d, '_ozluk/ozluk'), join(d, 'ozluk')); d = dirname(d); }
   return adaylar.filter(Boolean).find((k) => existsSync(join(k, 'masaustu/ayarlar')) && existsSync(join(k, 'web/css/tarus.css')));
 }
 const KABUK = kitKoku();
-if (!KABUK) { console.error('Kit bulunamadı (TARUS_KABUK ortam değişkeni ya da _ozluk/ozluk/tarus-kabuk).'); process.exit(2); }
+if (!KABUK) { console.error('Kit bulunamadı (TARUS_KABUK ortam değişkeni ya da _ozluk/ozluk).'); process.exit(2); }
 
 // ---------------------------------------------------------------- yardımcılar
 const hash = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
